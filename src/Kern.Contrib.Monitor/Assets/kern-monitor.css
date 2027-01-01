@@ -1,0 +1,71 @@
+/* Kern.Contrib.Monitor — layered on /vendor/kern-ui/kern-ui.css */
+
+.monitor-shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.monitor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--kern-border, #d8dee6);
+}
+
+.monitor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.monitor-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--kern-border, #d8dee6);
+  border-radius: 0.375rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.monitor-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+}
+
+.monitor-card {
+  background: var(--kern-surface, #fff);
+  border: 1px solid var(--kern-border, #d8dee6);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+.monitor-kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+}
+
+.monitor-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.monitor-table th,
+.monitor-table td {
+  text-align: left;
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--kern-border, #d8dee6);
+  overflow-wrap: anywhere;
+}

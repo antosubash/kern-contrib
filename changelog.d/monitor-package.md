@@ -1,0 +1,1 @@
+- **Kern.Contrib.Monitor**: Added correlated in-app activity inspector (`ActivityListener` over `Kern.*` sources + HTTP request middleware), bounded non-blocking `Channel<MonitorEntry>` ingestion, PostgreSQL + InMemory stores, time-bucketed health summaries (`1h`/`6h`/`24h`/`7d`), fail-closed zero-JS Blazor SSR UI (`/_kern/monitor`), and `monitor:prune` CLI command.

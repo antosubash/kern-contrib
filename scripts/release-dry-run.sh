@@ -72,6 +72,7 @@ EXPECTED_PACKAGES=(
   Kern.Contrib.Admin
   Kern.Contrib.Teams
   Kern.Contrib.Sharing
+  Kern.Contrib.Monitor
 )
 
 printf '==> [1/3] Validating package list sync, changelog assembly (--dry-run), and version bump rules...\n'

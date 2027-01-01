@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="@UiContext.HtmlLang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Title</title>
+    <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernMonitorOptions.StylesheetPath" />
+</head>
+<body>
+    <main class="monitor-shell">
+        <header class="monitor-header">
+            <div>
+                <h1>@Title</h1>
+                <p>Window: <strong>@Summary.Window</strong> · Driver: <code>@Summary.DriverName</code></p>
+            </div>
+            <nav class="monitor-tabs" aria-label="Time window">
+                <a class="monitor-tab" href="@($"{RoutePrefix}?window=1h")">1h</a>
+                <a class="monitor-tab" href="@($"{RoutePrefix}?window=6h")">6h</a>
+                <a class="monitor-tab" href="@($"{RoutePrefix}?window=24h")">24h</a>
+                <a class="monitor-tab" href="@($"{RoutePrefix}?window=7d")">7d</a>
+            </nav>
+        </header>
+
+        <section class="monitor-kpis" aria-label="Health summary">
+            <div class="monitor-card"><div>Events</div><p class="monitor-kpi-value">@Summary.TotalCount</p></div>
+            <div class="monitor-card"><div>Errors</div><p class="monitor-kpi-value">@Summary.ErrorCount (@Summary.ErrorRatePercent.ToString("F1", CultureInfo.InvariantCulture)%)</p></div>
+            <div class="monitor-card"><div>Mean Latency</div><p class="monitor-kpi-value">@Summary.MeanMs.ToString("F1", CultureInfo.InvariantCulture) ms</p></div>
+            <div class="monitor-card"><div>P95 Latency</div><p class="monitor-kpi-value">@Summary.P95Ms.ToString("F1", CultureInfo.InvariantCulture) ms</p></div>
+            <div class="monitor-card"><div>Dropped</div><p class="monitor-kpi-value">@Summary.DroppedCount</p></div>
+        </section>
+
+        <section class="monitor-card" aria-labelledby="slowest-heading">
+            <h2 id="slowest-heading">Slowest Endpoints &amp; Operations</h2>
+            @if (Summary.SlowestEntries.Count == 0)
+            {
+                <p>No entries recorded in this window.</p>
+            }
+            else
+            {
+                <table class="monitor-table">
+                    <thead>
+                        <tr><th>Operation</th><th>Count</th><th>Errors</th><th>Mean (ms)</th><th>P95 (ms)</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (MonitorRouteStat stat in Summary.SlowestEntries)
+                        {
+                            <tr>
+                                <td><code>@stat.Name</code></td>
+                                <td>@stat.Count</td>
+                                <td>@stat.ErrorCount</td>
+                                <td>@stat.MeanMs.ToString("F2", CultureInfo.InvariantCulture)</td>
+                                <td>@stat.P95Ms.ToString("F2", CultureInfo.InvariantCulture)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="monitor-card" aria-labelledby="recent-heading">
+            <h2 id="recent-heading">Recent Correlated Activity</h2>
+            @if (Summary.RecentEntries.Count == 0)
+            {
+                <p>No recent activity.</p>
+            }
+            else
+            {
+                <table class="monitor-table">
+                    <thead>
+                        <tr><th>Time</th><th>Kind</th><th>Operation</th><th>Outcome</th><th>Status</th><th>Duration (ms)</th><th>Trace</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (MonitorEntry entry in Summary.RecentEntries)
+                        {
+                            <tr>
+                                <td>@UiContext.FormatTimestamp(entry.OccurredAt)</td>
+                                <td>@entry.Kind</td>
+                                <td><code>@entry.Name</code></td>
+                                <td>@entry.Outcome</td>
+                                <td>@(entry.StatusCode?.ToString(CultureInfo.InvariantCulture) ?? "-")</td>
+                                <td>@entry.DurationMs.ToString("F2", CultureInfo.InvariantCulture)</td>
+                                <td><code>@(entry.TraceId.Length > 12 ? entry.TraceId[..12] : entry.TraceId)</code></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string RoutePrefix { get; set; }
+
+    [Parameter, EditorRequired]
+    public required KernUiContext UiContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public required MonitorHealthSummary Summary { get; set; }
+}

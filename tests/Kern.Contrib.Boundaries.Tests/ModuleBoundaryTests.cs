@@ -169,6 +169,29 @@ public sealed class ModuleBoundaryTests
         }
     }
 
+    [Fact]
+    public async Task KernMonitorPackage_SatisfiesPackageContract_FailClosedAndIdempotent()
+    {
+        KernOptions invalid = new() { EnableStaticAssets = false };
+        invalid.Packages.Add(new Kern.Contrib.Monitor.KernMonitorPackage());
+        KernStartupException ex = Assert.Throws<KernStartupException>(() => KernApp.Build([], invalid));
+        Assert.Contains("AuthorizationPolicy", ex.Message, StringComparison.Ordinal);
+
+        Kern.Contrib.Monitor.KernMonitorPackage shared = new(static m => m.AuthorizationPolicy = "Ops");
+        for (int i = 0; i < 2; i++)
+        {
+            KernOptions valid = new()
+            {
+                EnableStaticAssets = false,
+                ConfigureServices = static services => services.AddAuthorizationBuilder()
+                    .AddPolicy("Ops", static p => p.RequireAuthenticatedUser()),
+            };
+            valid.Packages.Add(shared);
+            await using WebApplication app = KernApp.Build([], valid);
+            Assert.NotNull(app.Services.GetRequiredService<Kern.Contrib.Monitor.KernMonitorOptions>());
+        }
+    }
+
     private static string FindRepoRoot()
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);

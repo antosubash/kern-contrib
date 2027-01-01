@@ -14,6 +14,7 @@ Official contrib packages for the [Kern](https://github.com/antosubash/kern) .NE
 | `Kern.Contrib.Admin` | `Kern.Contrib.Admin` | Fail-closed zero-JS Blazor SSR operational dashboard and control plane (`/_kern/admin`) | [docs/admin.md](docs/admin.md) |
 | `Kern.Contrib.Teams` | `Kern.Contrib.Teams` | Multi-node teams, memberships, team-scoped roles/permissions, hashed invitations, and Blazor SSR UI (`/teams`) | [docs/teams.md](docs/teams.md) |
 | `Kern.Contrib.Sharing` | `Kern.Contrib.Sharing` | Generic row-level resource sharing with role hierarchies, expiration, and EF Core filtering | [docs/sharing.md](docs/sharing.md) |
+| `Kern.Contrib.Monitor` | `Kern.Contrib.Monitor` | Correlated activity inspector and time-bucketed health monitor (`/_kern/monitor`) | [docs/monitor.md](docs/monitor.md) |
 
 ## Installation
 
