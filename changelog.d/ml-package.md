@@ -1,0 +1,1 @@
+- **Kern.Contrib.ML**: Added zero-runtime-dependency model serving spine (`InferencePool` with backpressure, `MicroBatcher<TInput, TOutput>`, `KernModelRegistry` with ref-counted `ModelLease<TModel>` draining and `KernMlHealthCheck`, `FakeModelRegistry`, and SHA-256 verified `KernArtifactStager` over `Kern.Storage`).

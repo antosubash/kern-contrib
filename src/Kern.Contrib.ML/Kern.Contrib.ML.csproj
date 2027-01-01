@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageDescription>Official kern-contrib zero-runtime-dependency ML model serving spine for Kern monoliths: bounded InferencePool with backpressure, MicroBatcher dynamic coalescing, ModelRegistry with ref-counted lease draining, health checks, and SHA-256 verified artifact staging from Kern.Storage.</PackageDescription>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' == 'true'">
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Core/Kern.Core.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Storage/Kern.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' != 'true'">
+    <PackageReference Include="Kern.Core" />
+    <PackageReference Include="Kern.Storage" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
