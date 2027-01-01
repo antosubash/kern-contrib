@@ -1,0 +1,1 @@
+- Added `Kern.Contrib.Content` with typed content collections, safe Markdown + frontmatter parsing, inline `Kern.Contrib.Pages` block rendering, RSS 2.0 / Atom 1.0 feeds, self-hosted double-opt-in newsletters over `Kern.Mail` (SHA-256 token hashes, Rule 14 email redaction), `PostgresContentStore`/`InMemoryContentStore`, fail-closed studio UI, and `content:list` CLI command.

@@ -14,11 +14,13 @@
     <PackageVersion Include="Kern.Realtime" Version="0.0.5" />
     <PackageVersion Include="Kern.Testing" Version="0.0.5" />
     <PackageVersion Include="Kern.Verify" Version="0.0.5" />
+    <PackageVersion Include="Kern.Mail" Version="0.0.5" />
     <PackageVersion Include="Kern.Storage" Version="0.0.5" />
 
     <!-- Analyzers, testing, and transitive pins matching Kern -->
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Cronos" Version="0.13.0" />
+    <PackageVersion Include="MailKit" Version="5.2.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
