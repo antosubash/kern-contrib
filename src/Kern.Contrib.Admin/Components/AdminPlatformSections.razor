@@ -1,0 +1,189 @@
+@using System.Globalization
+@using Kern.Core.UI
+
+<section class="kern-card admin-section" aria-labelledby="batches-heading">
+    <div class="kern-card-header">
+        <h2 id="batches-heading" class="admin-section-title">Batches &amp; chains</h2>
+        @if (Snapshot.Batches?.Available == true)
+        {
+            <span class="kern-badge kern-badge-info">@Snapshot.Batches.Batches.Count recent</span>
+        }
+    </div>
+
+    @if (Snapshot.Batches?.Available != true)
+    {
+        <p class="kern-empty">No <code>IJobBatchStore</code> is registered.</p>
+    }
+    else if (Snapshot.Batches.Batches.Count == 0)
+    {
+        <p class="kern-empty">No durable job batches or chains recorded.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrap">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Progress</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminBatchItem batch in Snapshot.Batches.Batches)
+                    {
+                        <tr>
+                            <td class="kern-wrap">@batch.Name</td>
+                            <td class="kern-nowrap">@batch.Mode</td>
+                            <td class="kern-nowrap"><span class="kern-badge kern-badge-info">@batch.Status</span></td>
+                            <td class="kern-nowrap">@batch.CompletedJobs / @batch.TotalJobs (failed: @batch.FailedJobs)</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(batch.CreatedAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="kern-card admin-section" aria-labelledby="outbox-heading">
+    <div class="kern-card-header">
+        <h2 id="outbox-heading" class="admin-section-title">Transactional outbox</h2>
+    </div>
+
+    @if (Snapshot.Outbox?.Available != true)
+    {
+        <p class="kern-empty">No <code>IOutboxStore</code> is registered.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrap">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Pending</th>
+                        <th scope="col">Delayed</th>
+                        <th scope="col">Reserved</th>
+                        <th scope="col">Dispatched</th>
+                        <th scope="col">Dead-lettered</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>@Snapshot.Outbox.Pending</td>
+                        <td>@Snapshot.Outbox.Delayed</td>
+                        <td>@Snapshot.Outbox.Reserved</td>
+                        <td>@Snapshot.Outbox.Dispatched</td>
+                        <td>@Snapshot.Outbox.DeadLettered</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="kern-card admin-section" aria-labelledby="locks-heading">
+    <div class="kern-card-header">
+        <h2 id="locks-heading" class="admin-section-title">Active distributed locks</h2>
+        @if (Snapshot.Locks?.Available == true)
+        {
+            <span class="kern-badge kern-badge-info">@Snapshot.Locks.ActiveLocks.Count active</span>
+        }
+    </div>
+
+    @if (Snapshot.Locks?.Available != true)
+    {
+        <p class="kern-empty">No <code>ILockStore</code> is registered.</p>
+    }
+    else if (Snapshot.Locks.ActiveLocks.Count == 0)
+    {
+        <p class="kern-empty">No active distributed locks.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrap">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Lock hash (SHA-256)</th>
+                        <th scope="col">Fencing token</th>
+                        <th scope="col">Acquired</th>
+                        <th scope="col">Expires</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminLockItem item in Snapshot.Locks.ActiveLocks)
+                    {
+                        <tr>
+                            <td class="kern-mono kern-wrap">@item.NameHash</td>
+                            <td class="kern-nowrap">@item.FencingToken</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(item.AcquiredAt)</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(item.ExpiresAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="kern-card admin-section" aria-labelledby="webhooks-heading">
+    <div class="kern-card-header">
+        <h2 id="webhooks-heading" class="admin-section-title">Webhook endpoints</h2>
+        @if (Snapshot.Webhooks?.Available == true)
+        {
+            <span class="kern-badge kern-badge-info">@Snapshot.Webhooks.Endpoints.Count registered</span>
+        }
+    </div>
+
+    @if (Snapshot.Webhooks?.Available != true)
+    {
+        <p class="kern-empty">No <code>IWebhookStore</code> is registered.</p>
+    }
+    else if (Snapshot.Webhooks.Endpoints.Count == 0)
+    {
+        <p class="kern-empty">No outgoing webhook endpoints registered.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrap">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Target host</th>
+                        <th scope="col">State</th>
+                        <th scope="col">Events</th>
+                        <th scope="col">Failures</th>
+                        <th scope="col">Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminWebhookEndpointItem ep in Snapshot.Webhooks.Endpoints)
+                    {
+                        <tr>
+                            <td class="kern-mono kern-wrap">@ep.TargetHost</td>
+                            <td class="kern-nowrap">
+                                <span class="@(ep.Enabled ? "kern-badge kern-badge-success" : "kern-badge kern-badge-danger")">
+                                    @(ep.Enabled ? "Enabled" : "Disabled")
+                                </span>
+                            </td>
+                            <td class="kern-nowrap">@ep.EventTypeCount</td>
+                            <td class="kern-nowrap">@ep.ConsecutiveFailures</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(ep.UpdatedAt)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public required AdminDashboardSnapshot Snapshot { get; set; }
+
+    [Parameter]
+    public required KernUiContext UiContext { get; set; }
+}

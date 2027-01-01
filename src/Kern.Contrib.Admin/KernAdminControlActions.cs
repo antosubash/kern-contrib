@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Kern.Core.Audit;
 using Kern.Core.Features;
 using Kern.Core.Maintenance;
+using Kern.Jobs;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -211,6 +212,77 @@ internal static class KernAdminControlActions
             cancellationToken);
 
         return Results.Redirect($"{options.RoutePrefix}?notice=feature-updated", permanent: false, preserveMethod: false);
+    }
+
+    public static async Task<IResult> ForgetFailedJobAsync(
+        HttpContext httpContext,
+        KernAdminOptions options,
+        IAntiforgery antiforgery,
+        IOptions<AntiforgeryOptions> antiforgeryOptions,
+        CancellationToken cancellationToken)
+    {
+        IResult? csrfFailure = await ValidateAntiforgeryAsync(httpContext, antiforgery);
+        if (csrfFailure is not null)
+        {
+            return csrfFailure;
+        }
+
+        IQueueDriver? queueDriver = httpContext.RequestServices.GetService<IQueueDriver>();
+        if (queueDriver is null)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Queue subsystem unavailable",
+                detail: "No IQueueDriver is registered in this application.");
+        }
+
+        if (!httpContext.Request.HasFormContentType)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid form submission",
+                detail: "Expected an application/x-www-form-urlencoded or multipart/form-data request.");
+        }
+
+        IFormCollection form = await httpContext.Request.ReadFormAsync(cancellationToken);
+        string tokenField = antiforgeryOptions.Value.FormFieldName ?? "__RequestVerificationToken";
+        IResult? unknownFieldError = RejectUnknownFields(form, tokenField, "jobId");
+        if (unknownFieldError is not null)
+        {
+            return unknownFieldError;
+        }
+
+        long? jobId = null;
+        if (form.TryGetValue("jobId", out Microsoft.Extensions.Primitives.StringValues jobIdValues))
+        {
+            string rawJobId = jobIdValues.ToString();
+            if (jobIdValues.Count != 1
+                || !long.TryParse(rawJobId, NumberStyles.None, CultureInfo.InvariantCulture, out long parsedId)
+                || parsedId <= 0)
+            {
+                return TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid jobId",
+                    detail: "jobId must be a positive integer when provided.");
+            }
+
+            jobId = parsedId;
+        }
+
+        int forgotten = await queueDriver.ForgetFailedAsync(jobId, cancellationToken);
+        await RecordAdminAuditAsync(
+            httpContext,
+            "admin.jobs.forget",
+            resourceType: "job",
+            resourceId: jobId?.ToString(CultureInfo.InvariantCulture) ?? "all",
+            metadata: new Dictionary<string, string> { ["forgotten"] = forgotten.ToString(CultureInfo.InvariantCulture) },
+            cancellationToken);
+
+        string flash = forgotten > 0
+            ? string.Create(CultureInfo.InvariantCulture, $"{options.RoutePrefix}?notice=job-forgotten&count={forgotten}")
+            : $"{options.RoutePrefix}?notice=job-forget-missing";
+
+        return Results.Redirect(flash, permanent: false, preserveMethod: false);
     }
 
     public static async Task RecordAdminAuditAsync(

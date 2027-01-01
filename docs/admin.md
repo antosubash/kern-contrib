@@ -36,10 +36,11 @@ Under `RoutePrefix` (default `/_kern/admin`), every endpoint requires `Authoriza
 | --- | --- | --- | --- | --- |
 | `GET` | `/_kern/admin` | Zero-JS Blazor SSR dashboard | `302 -> /login` (cookie) | `403` HTML page |
 | `GET` | `/_kern/admin/api/snapshot` | Redacted JSON operational snapshot | `401` ProblemDetails | `403` ProblemDetails |
-| `POST` | `/_kern/admin/actions/jobs/retry` | Retry one or all failed jobs (CSRF-protected) | `401` ProblemDetails | `403` ProblemDetails |
-| `POST` | `/_kern/admin/actions/sessions/revoke` | Revoke an active session (CSRF-protected) | `401` ProblemDetails | `403` ProblemDetails |
-| `POST` | `/_kern/admin/actions/maintenance/toggle` | Enable or disable cluster maintenance mode (CSRF-protected) | `401` ProblemDetails | `403` ProblemDetails |
-| `POST` | `/_kern/admin/actions/features/toggle` | Enable or disable a runtime feature flag (CSRF-protected) | `401` ProblemDetails | `403` ProblemDetails |
+| `POST` | `/_kern/admin/actions/jobs/retry` | Retry one or all failed jobs (CSRF-protected, audited) | `401` ProblemDetails | `403` ProblemDetails |
+| `POST` | `/_kern/admin/actions/jobs/forget` | Forget one or all failed jobs (CSRF-protected, audited) | `401` ProblemDetails | `403` ProblemDetails |
+| `POST` | `/_kern/admin/actions/sessions/revoke` | Revoke an active session (CSRF-protected, audited) | `401` ProblemDetails | `403` ProblemDetails |
+| `POST` | `/_kern/admin/actions/maintenance/toggle` | Enable or disable cluster maintenance mode (CSRF-protected, audited) | `401` ProblemDetails | `403` ProblemDetails |
+| `POST` | `/_kern/admin/actions/features/toggle` | Enable or disable a runtime feature flag (CSRF-protected, audited) | `401` ProblemDetails | `403` ProblemDetails |
 
 Setting `EnableSafeActions = false` omits all `POST` action endpoints and hides action buttons from the UI.
 
@@ -56,6 +57,10 @@ Setting `EnableSafeActions = false` omits all `POST` action endpoints and hides 
 - **Routes & Health:** Methods, patterns, names, health status, duration, and redacted descriptions.
 - **Maintenance:** Enabled state, retry-after, message, and pause-workers flag. **Bypass secrets and secret hashes are never exposed.**
 - **Queues & Failed Jobs:** Queue counts, job ID, type, queue, exception type, attempt count, timestamp, and redacted/truncated exception message. **Raw job payloads are never exposed.**
+- **Batches & Chains:** Batch ID, redacted name, mode, status, job progress counts, and timestamps. **Job payloads and item error bodies are never exposed.**
+- **Transactional Outbox:** Aggregate counts (`Pending`, `Delayed`, `Reserved`, `Dispatched`, `DeadLettered`) only. **Outbox payloads and deduplication keys are never exposed.**
+- **Active Distributed Locks:** SHA-256 `NameHash`, monotonic fencing token, and acquisition/expiry timestamps only. **Raw lock names and owner tokens are never exposed.**
+- **Webhook Endpoints:** Endpoint ID, scheme + host (`TargetHost`) only, enabled state, event count, consecutive failure count, and redacted disable reason. **Paths, query strings, signing secrets, and delivery payloads are never exposed.**
 - **Workflows:** Run ID, workflow name, status, queue, timestamps, and redacted failure type/message. **Step outputs, input payloads, and approval tokens are never exposed.**
 - **Active Sessions:** Session ID (`Guid` used for revocation), redacted user ID, and timestamps. **Session keys, SHA-256 session hashes, and cookie tickets are never exposed.**
 - **Cache:** Driver name and active entry count only. **Cache keys and values are never exposed.**

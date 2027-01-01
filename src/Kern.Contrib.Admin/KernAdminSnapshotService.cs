@@ -3,8 +3,12 @@ using Kern.Auth;
 using Kern.Cache;
 using Kern.Core;
 using Kern.Core.Audit;
+using Kern.Core.Locks;
 using Kern.Core.Maintenance;
+using Kern.Core.Webhooks;
+using Kern.Data.Outbox;
 using Kern.Jobs;
+using Kern.Jobs.Batches;
 using Kern.Jobs.Workflows;
 using Kern.RateLimiting;
 using Kern.Verify;
@@ -52,6 +56,10 @@ public sealed class KernAdminSnapshotService
         AdminSettingsSnapshot settings = await ReadSettingsAsync(cancellationToken);
         AdminAuditSnapshot audit = await ReadAuditAsync(cancellationToken);
         AdminMaintenanceSnapshot maintenance = await ReadMaintenanceAsync(cancellationToken);
+        AdminBatchesSnapshot batches = await ReadBatchesAsync(cancellationToken);
+        AdminOutboxSnapshot outbox = await ReadOutboxAsync(cancellationToken);
+        AdminLocksSnapshot locks = await ReadLocksAsync(cancellationToken);
+        AdminWebhooksSnapshot webhooks = await ReadWebhooksAsync(cancellationToken);
 
         return new AdminDashboardSnapshot(
             _options.Title,
@@ -67,7 +75,11 @@ public sealed class KernAdminSnapshotService
             permissions,
             settings,
             audit,
-            maintenance);
+            maintenance,
+            batches,
+            outbox,
+            locks,
+            webhooks);
     }
 
     private IReadOnlyList<AdminRouteSummary> ReadRoutes()
@@ -386,5 +398,94 @@ public sealed class KernAdminSnapshotService
             RetryAfterSeconds: state.IsEnabled ? state.RetryAfterSeconds : null,
             PauseQueueWorkers: state.IsEnabled && state.PauseQueueWorkers,
             UpdatedAt: state.UpdatedAt);
+    }
+
+    private async Task<AdminBatchesSnapshot> ReadBatchesAsync(CancellationToken cancellationToken)
+    {
+        IJobBatchStore? batchStore = _services.GetService<IJobBatchStore>();
+        if (batchStore is null)
+        {
+            return new AdminBatchesSnapshot(false, []);
+        }
+
+        IReadOnlyList<JobBatchSummary> batches = await batchStore.ListBatchesAsync(_options.MaxFailedJobs, null, cancellationToken);
+        List<AdminBatchItem> items = [.. batches.Select(static batch => new AdminBatchItem(
+            batch.BatchId,
+            KernAdminRedactor.RedactDiagnostic(batch.Name),
+            batch.Mode.ToString(),
+            batch.Status.ToString(),
+            batch.TotalJobs,
+            batch.PendingJobs,
+            batch.CompletedJobs,
+            batch.FailedJobs,
+            batch.CreatedAt,
+            batch.FinishedAt))];
+
+        return new AdminBatchesSnapshot(true, items);
+    }
+
+    private async Task<AdminOutboxSnapshot> ReadOutboxAsync(CancellationToken cancellationToken)
+    {
+        IOutboxStore? outboxStore = _services.GetService<IOutboxStore>();
+        if (outboxStore is null)
+        {
+            return new AdminOutboxSnapshot(false, 0, 0, 0, 0, 0);
+        }
+
+        OutboxStats stats = await outboxStore.GetStatsAsync(cancellationToken);
+        return new AdminOutboxSnapshot(
+            true,
+            stats.Pending,
+            stats.Delayed,
+            stats.Reserved,
+            stats.Dispatched,
+            stats.DeadLettered);
+    }
+
+    private async Task<AdminLocksSnapshot> ReadLocksAsync(CancellationToken cancellationToken)
+    {
+        ILockStore? lockStore = _services.GetService<ILockStore>();
+        if (lockStore is null)
+        {
+            return new AdminLocksSnapshot(false, null, []);
+        }
+
+        IReadOnlyList<LockSummary> active = await lockStore.ListActiveAsync(_options.MaxFailedJobs, cancellationToken);
+        // Never expose raw lock names or owner tokens in Admin snapshots (Rule 14).
+        List<AdminLockItem> items = [.. active.Select(static item => new AdminLockItem(
+            item.NameHash,
+            item.FencingToken,
+            item.AcquiredAt,
+            item.ExpiresAt))];
+
+        return new AdminLocksSnapshot(true, lockStore.GetType().Name, items);
+    }
+
+    private async Task<AdminWebhooksSnapshot> ReadWebhooksAsync(CancellationToken cancellationToken)
+    {
+        IWebhookStore? webhookStore = _services.GetService<IWebhookStore>();
+        if (webhookStore is null)
+        {
+            return new AdminWebhooksSnapshot(false, null, []);
+        }
+
+        IReadOnlyList<WebhookEndpointRecord> endpoints = await webhookStore.ListEndpointsAsync(
+            includeDisabled: true,
+            limit: _options.MaxFailedJobs,
+            cancellationToken: cancellationToken);
+
+        // Redact URLs to scheme + host only and omit signing secrets/payloads (Rule 14).
+        List<AdminWebhookEndpointItem> items = [.. endpoints.Select(static endpoint => new AdminWebhookEndpointItem(
+            endpoint.Id,
+            WebhookValidation.RedactUrl(endpoint.Url),
+            endpoint.Enabled,
+            endpoint.EventTypes.Count,
+            endpoint.ConsecutiveFailures,
+            string.IsNullOrWhiteSpace(endpoint.DisabledReason)
+                ? null
+                : KernAdminRedactor.RedactDiagnostic(endpoint.DisabledReason),
+            endpoint.UpdatedAt))];
+
+        return new AdminWebhooksSnapshot(true, webhookStore.DriverName, items);
     }
 }

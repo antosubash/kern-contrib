@@ -83,6 +83,10 @@ public static class KernAdminExtensions
                 .WithName("kern.admin.jobs.retry")
                 .WithMetadata(new KernAdminEndpointMetadata(IsJsonApi: true, options.Title));
 
+            group.MapPost("/actions/jobs/forget", KernAdminControlActions.ForgetFailedJobAsync)
+                .WithName("kern.admin.jobs.forget")
+                .WithMetadata(new KernAdminEndpointMetadata(IsJsonApi: true, options.Title));
+
             group.MapPost("/actions/sessions/revoke", RevokeSessionAsync)
                 .WithName("kern.admin.sessions.revoke")
                 .WithMetadata(new KernAdminEndpointMetadata(IsJsonApi: true, options.Title));
@@ -340,6 +344,8 @@ public static class KernAdminExtensions
         {
             "job-retried" => ("success", FormatRetriedMessage(query)),
             "job-missing" => ("warning", "No matching failed job was found to retry."),
+            "job-forgotten" => ("success", FormatForgottenMessage(query)),
+            "job-forget-missing" => ("warning", "No matching failed job was found to forget."),
             "session-revoked" => ("success", "Session revoked across active nodes."),
             "session-missing" => ("warning", "Session was already revoked or not found."),
             "maintenance-enabled" => ("warning", "Cluster-wide maintenance mode enabled."),
@@ -361,6 +367,20 @@ public static class KernAdminExtensions
                 : string.Create(CultureInfo.InvariantCulture, $"Re-queued {count} failed jobs.");
         }
 
-        return "Re-queued failed job.";
+        return "Re-queued failed jobs.";
+    }
+
+    private static string FormatForgottenMessage(IQueryCollection query)
+    {
+        if (query.TryGetValue("count", out Microsoft.Extensions.Primitives.StringValues countValues)
+            && int.TryParse(countValues.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out int count)
+            && count > 0)
+        {
+            return count == 1
+                ? "Forgotten 1 failed job."
+                : string.Create(CultureInfo.InvariantCulture, $"Forgotten {count} failed jobs.");
+        }
+
+        return "Forgotten failed jobs.";
     }
 }

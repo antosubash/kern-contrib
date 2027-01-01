@@ -19,7 +19,11 @@ public sealed record AdminDashboardSnapshot(
     AdminPermissionsSnapshot? Permissions = null,
     AdminSettingsSnapshot? Settings = null,
     AdminAuditSnapshot? Audit = null,
-    AdminMaintenanceSnapshot? Maintenance = null);
+    AdminMaintenanceSnapshot? Maintenance = null,
+    AdminBatchesSnapshot? Batches = null,
+    AdminOutboxSnapshot? Outbox = null,
+    AdminLocksSnapshot? Locks = null,
+    AdminWebhooksSnapshot? Webhooks = null);
 
 public sealed record AdminRouteSummary(
     IReadOnlyList<string> Methods,
@@ -166,3 +170,52 @@ public sealed record AdminMaintenanceSnapshot(
     int? RetryAfterSeconds,
     bool PauseQueueWorkers,
     DateTimeOffset? UpdatedAt);
+
+public sealed record AdminBatchesSnapshot(
+    bool Available,
+    IReadOnlyList<AdminBatchItem> Batches);
+
+public sealed record AdminBatchItem(
+    Guid BatchId,
+    string Name,
+    string Mode,
+    string Status,
+    int TotalJobs,
+    int PendingJobs,
+    int CompletedJobs,
+    int FailedJobs,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? FinishedAt);
+
+public sealed record AdminOutboxSnapshot(
+    bool Available,
+    long Pending,
+    long Delayed,
+    long Reserved,
+    long Dispatched,
+    long DeadLettered);
+
+public sealed record AdminLocksSnapshot(
+    bool Available,
+    string? DriverName,
+    IReadOnlyList<AdminLockItem> ActiveLocks);
+
+public sealed record AdminLockItem(
+    string NameHash,
+    long FencingToken,
+    DateTimeOffset AcquiredAt,
+    DateTimeOffset ExpiresAt);
+
+public sealed record AdminWebhooksSnapshot(
+    bool Available,
+    string? DriverName,
+    IReadOnlyList<AdminWebhookEndpointItem> Endpoints);
+
+public sealed record AdminWebhookEndpointItem(
+    Guid Id,
+    string TargetHost,
+    bool Enabled,
+    int EventTypeCount,
+    int ConsecutiveFailures,
+    string? DisabledReason,
+    DateTimeOffset UpdatedAt);

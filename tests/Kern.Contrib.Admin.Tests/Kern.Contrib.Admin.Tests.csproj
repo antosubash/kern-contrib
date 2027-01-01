@@ -28,6 +28,7 @@
     <ProjectReference Include="$(KernLocalPath)/src/Kern.Jobs/Kern.Jobs.csproj" />
     <ProjectReference Include="$(KernLocalPath)/src/Kern.RateLimiting/Kern.RateLimiting.csproj" />
     <ProjectReference Include="$(KernLocalPath)/src/Kern.Realtime/Kern.Realtime.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Testing/Kern.Testing.csproj" />
     <ProjectReference Include="$(KernLocalPath)/src/Kern.Verify/Kern.Verify.csproj" />
   </ItemGroup>
 
@@ -39,6 +40,7 @@
     <PackageReference Include="Kern.Jobs" />
     <PackageReference Include="Kern.RateLimiting" />
     <PackageReference Include="Kern.Realtime" />
+    <PackageReference Include="Kern.Testing" />
     <PackageReference Include="Kern.Verify" />
   </ItemGroup>
 

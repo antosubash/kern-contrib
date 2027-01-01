@@ -86,6 +86,11 @@
                                             <input type="hidden" name="jobId" value="@job.Id.ToString(CultureInfo.InvariantCulture)" />
                                             <button type="submit" class="kern-btn kern-btn-primary admin-btn-compact">Retry #@job.Id</button>
                                         </form>
+                                        <form class="admin-inline-form" method="post" action="@($"{RoutePrefix}/actions/jobs/forget")">
+                                            <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                            <input type="hidden" name="jobId" value="@job.Id.ToString(CultureInfo.InvariantCulture)" />
+                                            <button type="submit" class="kern-btn kern-btn-secondary admin-btn-compact">Forget #@job.Id</button>
+                                        </form>
                                     </td>
                                 }
                             </tr>
