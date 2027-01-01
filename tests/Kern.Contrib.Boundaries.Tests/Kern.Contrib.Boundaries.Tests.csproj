@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\Kern.Contrib.Admin\Kern.Contrib.Admin.csproj" />
     <ProjectReference Include="..\..\src\Kern.Contrib.Teams\Kern.Contrib.Teams.csproj" />
     <ProjectReference Include="..\..\src\Kern.Contrib.Sharing\Kern.Contrib.Sharing.csproj" />
+    <ProjectReference Include="..\..\src\Kern.Contrib.Monitor\Kern.Contrib.Monitor.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseLocalKern)' == 'true'">

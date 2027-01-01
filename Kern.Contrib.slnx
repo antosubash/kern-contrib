@@ -3,11 +3,13 @@
     <Project Path="src/Kern.Contrib.Admin/Kern.Contrib.Admin.csproj" />
     <Project Path="src/Kern.Contrib.Teams/Kern.Contrib.Teams.csproj" />
     <Project Path="src/Kern.Contrib.Sharing/Kern.Contrib.Sharing.csproj" />
+    <Project Path="src/Kern.Contrib.Monitor/Kern.Contrib.Monitor.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Kern.Contrib.Admin.Tests/Kern.Contrib.Admin.Tests.csproj" />
     <Project Path="tests/Kern.Contrib.Boundaries.Tests/Kern.Contrib.Boundaries.Tests.csproj" />
     <Project Path="tests/Kern.Contrib.Teams.Tests/Kern.Contrib.Teams.Tests.csproj" />
     <Project Path="tests/Kern.Contrib.Sharing.Tests/Kern.Contrib.Sharing.Tests.csproj" />
+    <Project Path="tests/Kern.Contrib.Monitor.Tests/Kern.Contrib.Monitor.Tests.csproj" />
   </Folder>
 </Solution>
