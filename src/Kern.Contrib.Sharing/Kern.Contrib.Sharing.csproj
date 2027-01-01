@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageDescription>Official kern-contrib generic row-level resource sharing package for Kern monoliths: share any resource with users, teams, or custom subjects with role hierarchies, authoritative DB-clock expiration, EF Core query helpers, and InMemory test fake.</PackageDescription>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' == 'true'">
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Core/Kern.Core.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Data/Kern.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' != 'true'">
+    <PackageReference Include="Kern.Core" />
+    <PackageReference Include="Kern.Data" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

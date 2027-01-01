@@ -1,0 +1,1 @@
+- **Kern.Contrib.Sharing**: Added generic row-level resource sharing (`IShareStore`, `PostgresShareStore`, `InMemoryShareStore`, `IKernSharingService`, `WhereSharedWith` EF Core query helper, role hierarchies, authoritative DB-clock expiration, audit logging, and `sharing:prune` CLI command).
