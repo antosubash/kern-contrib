@@ -1,0 +1,1 @@
+- **Kern.Contrib.Analytics**: Added privacy-first, cookie-free page-visit and custom event analytics (`IKernAnalytics`, daily-salted HMAC-SHA256 visitor hashes, DNT support, bounded non-blocking `Channel<AnalyticsEvent>` ingestion, PostgreSQL + InMemory stores, fail-closed Blazor SSR dashboard `/_kern/analytics`, and `analytics:prune` CLI command).

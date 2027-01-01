@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageDescription>Official kern-contrib privacy-first, cookie-free page-visit and event analytics for Kern monoliths with bounded non-blocking ingestion, daily-salted anonymous visitor hashes, and a fail-closed zero-JS Blazor SSR dashboard.</PackageDescription>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' == 'true'">
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Core/Kern.Core.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Data/Kern.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' != 'true'">
+    <PackageReference Include="Kern.Core" />
+    <PackageReference Include="Kern.Data" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\kern-analytics.css" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
