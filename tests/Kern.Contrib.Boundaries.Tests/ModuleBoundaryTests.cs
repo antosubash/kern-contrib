@@ -151,6 +151,24 @@ public sealed class ModuleBoundaryTests
         }
     }
 
+    [Fact]
+    public async Task KernSharingPackage_SatisfiesPackageContract_IdempotentAndValidated()
+    {
+        KernOptions invalid = new() { EnableStaticAssets = false };
+        invalid.Packages.Add(new Kern.Contrib.Sharing.KernSharingPackage(static s => s.MaxSharesPerResource = 0));
+        KernStartupException ex = Assert.Throws<KernStartupException>(() => KernApp.Build([], invalid));
+        Assert.Contains("MaxSharesPerResource", ex.Message, StringComparison.Ordinal);
+
+        Kern.Contrib.Sharing.KernSharingPackage sharedPackage = new();
+        for (int i = 0; i < 2; i++)
+        {
+            KernOptions valid = new() { EnableStaticAssets = false };
+            valid.Packages.Add(sharedPackage);
+            await using WebApplication app = KernApp.Build([], valid);
+            Assert.NotNull(app.Services.GetRequiredService<Kern.Contrib.Sharing.KernSharingOptions>());
+        }
+    }
+
     private static string FindRepoRoot()
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);
