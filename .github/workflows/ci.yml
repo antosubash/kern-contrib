@@ -50,3 +50,7 @@ jobs:
       - name: Run test suite
         working-directory: kern-contrib
         run: dotnet test --solution Kern.Contrib.slnx --no-build
+
+      - name: Release dry-run (changelog, version rules, pack all packages)
+        working-directory: kern-contrib
+        run: bash scripts/release-dry-run.sh --use-local-kern false

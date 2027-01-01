@@ -5,15 +5,15 @@
 
   <ItemGroup>
     <!-- Kern framework packages (used when building against NuGet packages instead of a local ../kern checkout) -->
-    <PackageVersion Include="Kern.Auth" Version="0.0.1" />
-    <PackageVersion Include="Kern.Cache" Version="0.0.1" />
-    <PackageVersion Include="Kern.Core" Version="0.0.1" />
-    <PackageVersion Include="Kern.Data" Version="0.0.1" />
-    <PackageVersion Include="Kern.Jobs" Version="0.0.1" />
-    <PackageVersion Include="Kern.RateLimiting" Version="0.0.1" />
-    <PackageVersion Include="Kern.Realtime" Version="0.0.1" />
-    <PackageVersion Include="Kern.Testing" Version="0.0.1" />
-    <PackageVersion Include="Kern.Verify" Version="0.0.1" />
+    <PackageVersion Include="Kern.Auth" Version="0.0.5" />
+    <PackageVersion Include="Kern.Cache" Version="0.0.5" />
+    <PackageVersion Include="Kern.Core" Version="0.0.5" />
+    <PackageVersion Include="Kern.Data" Version="0.0.5" />
+    <PackageVersion Include="Kern.Jobs" Version="0.0.5" />
+    <PackageVersion Include="Kern.RateLimiting" Version="0.0.5" />
+    <PackageVersion Include="Kern.Realtime" Version="0.0.5" />
+    <PackageVersion Include="Kern.Testing" Version="0.0.5" />
+    <PackageVersion Include="Kern.Verify" Version="0.0.5" />
 
     <!-- Analyzers, testing, and transitive pins matching Kern -->
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />

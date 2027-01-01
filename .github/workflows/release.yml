@@ -1,0 +1,154 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Release bump type (defaults to patch; first release uses 0.0.1)"
+        type: choice
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+      version:
+        description: "Optional explicit SemVer override (e.g. 0.2.0); leave blank to auto-bump"
+        type: string
+        required: false
+        default: ""
+      dry_run:
+        description: "Verify and pack without publishing to NuGet or creating a GitHub Release"
+        type: boolean
+        required: false
+        default: false
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify, pack, publish, and release
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        env:
+          INPUT_BUMP: ${{ inputs.bump }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            release_version="${GITHUB_REF_NAME#v}"
+            bash scripts/next-version.sh --version "$release_version" > /dev/null
+          else
+            if [[ -n "$INPUT_VERSION" ]]; then
+              release_version="$(bash scripts/next-version.sh --version "$INPUT_VERSION")"
+            else
+              release_version="$(bash scripts/next-version.sh --bump "${INPUT_BUMP:-patch}")"
+            fi
+            if git rev-parse -q --verify "refs/tags/v${release_version}" > /dev/null; then
+              echo "ERROR: Tag 'v${release_version}' already exists." >&2
+              exit 1
+            fi
+          fi
+
+          echo "version=$release_version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$release_version" >> "$GITHUB_OUTPUT"
+          echo "OK: resolved release version '$release_version' (tag 'v$release_version')."
+
+      - name: Check 600-line file cap
+        run: bash scripts/check-file-lines.sh
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Restore NuGet packages (against published Kern.* packages)
+        run: dotnet restore Kern.Contrib.slnx -p:UseLocalKern=false
+
+      - name: Build solution (warnings as errors)
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: dotnet build Kern.Contrib.slnx --no-restore -warnaserror -p:UseLocalKern=false -p:VersionPrefix="$RELEASE_VERSION"
+
+      - name: Verify C# formatting
+        run: dotnet format Kern.Contrib.slnx --no-restore --verify-no-changes
+
+      - name: Install Playwright Chromium
+        run: pwsh tests/Kern.Contrib.Admin.Tests/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps
+
+      - name: Run test suite
+        run: dotnet test --solution Kern.Contrib.slnx --no-build
+
+      - name: Release dry-run (changelog, version rules, pack all packages)
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/release-dry-run.sh --version "$RELEASE_VERSION" --output ./artifacts/nupkgs --use-local-kern false
+
+      - name: Verify all 1 Kern.Contrib.* packages
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          count="$(find ./artifacts/nupkgs -maxdepth 1 -type f -name "Kern.Contrib.*.${RELEASE_VERSION}.nupkg" | wc -l | tr -d '[:space:]')"
+          if [[ "$count" != "1" ]]; then
+            echo "ERROR: Expected 1 Kern.Contrib.*.${RELEASE_VERSION}.nupkg files, found $count." >&2
+            ls -la ./artifacts/nupkgs >&2
+            exit 1
+          fi
+          echo "OK: verified $count packages for version $RELEASE_VERSION."
+
+      - name: Assemble release notes
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/assemble-changelog.sh --version "$RELEASE_VERSION" > ./artifacts/release-notes.md
+
+      - name: NuGet login (Trusted Publishing via OIDC)
+        if: ${{ github.event_name == 'push' || inputs.dry_run != true }}
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER || vars.NUGET_USER }}
+
+      - name: Push packages to NuGet.org
+        if: ${{ github.event_name == 'push' || inputs.dry_run != true }}
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "ERROR: NuGet/login did not return a temporary NUGET_API_KEY." >&2
+            exit 1
+          fi
+          dotnet nuget push "./artifacts/nupkgs/*.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: Create GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.dry_run != true }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" ./artifacts/nupkgs/*.nupkg \
+            --target "$GITHUB_SHA" \
+            --title "kern-contrib $RELEASE_TAG" \
+            --notes-file ./artifacts/release-notes.md

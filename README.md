@@ -43,7 +43,12 @@ dotnet build Kern.Contrib.slnx --no-restore -warnaserror
 dotnet format Kern.Contrib.slnx --no-restore --verify-no-changes
 bash scripts/check-file-lines.sh
 dotnet test --solution Kern.Contrib.slnx --no-build
+bash scripts/release-dry-run.sh --use-local-kern false
 ```
+
+## Releases
+
+Releases are tag-driven (`vX.Y.Z`) or manually dispatched via [`.github/workflows/release.yml`](.github/workflows/release.yml) with `dry_run`, `bump` (`patch`/`minor`/`major`), or explicit `version` inputs. The workflow builds, tests, and packs all `Kern.Contrib.*` packages against published `Kern.*` NuGet packages (`-p:UseLocalKern=false`), publishes to NuGet.org via OIDC Trusted Publishing (`NuGet/login@v1`), and creates a GitHub Release with assembled `changelog.d/` notes.
 
 ## Contributing
 
