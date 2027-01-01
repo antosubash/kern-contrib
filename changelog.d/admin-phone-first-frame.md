@@ -1,0 +1,1 @@
+- Migrated `Kern.Contrib.Admin` onto the shared phone-first `Kern.Core.UI` design system (`/_kern/theme.css`, `kern-frame.css`, `kern-parts.css`) with a fixed phone bottom navigation bar + zero-JS native `popover` full menu, tablet icon rail (`640px`), desktop grouped sidebar (`1024px`), segmented `.stats` overview strip, and zero-FOUC `data-theme` / RTL support.
