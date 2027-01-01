@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kern.Contrib.Admin/Kern.Contrib.Admin.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kern.Contrib.Admin.Tests/Kern.Contrib.Admin.Tests.csproj" />
+    <Project Path="tests/Kern.Contrib.Boundaries.Tests/Kern.Contrib.Boundaries.Tests.csproj" />
+  </Folder>
+</Solution>

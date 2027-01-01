@@ -1,0 +1,495 @@
+<section id="queues" class="kern-card" aria-labelledby="queues-heading">
+    <div class="kern-card-header">
+        <h2 id="queues-heading" class="admin-section-title">Queues &amp; failed jobs</h2>
+        @if (Snapshot.Queues.Available && EnableSafeActions && Snapshot.Queues.FailedJobs.Count > 0)
+        {
+            <form class="admin-inline-form" method="post" action="@($"{RoutePrefix}/actions/jobs/retry")">
+                <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                <button type="submit" class="kern-btn kern-btn-secondary admin-btn-compact">Retry all failed</button>
+            </form>
+        }
+    </div>
+    @if (!Snapshot.Queues.Available)
+    {
+        <p class="kern-empty-state">Queue subsystem (<code>IQueueDriver</code>) is not registered.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrapper" role="region" aria-label="Queue sizes" tabindex="0">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Queue</th>
+                        <th scope="col">Pending</th>
+                        <th scope="col">Delayed</th>
+                        <th scope="col">Reserved</th>
+                        <th scope="col">Failed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminQueueSizeItem queue in Snapshot.Queues.Queues)
+                    {
+                        <tr>
+                            <td class="kern-wrap kern-mono">@queue.Queue</td>
+                            <td class="kern-nowrap">@queue.Pending</td>
+                            <td class="kern-nowrap">@queue.Delayed</td>
+                            <td class="kern-nowrap">@queue.Reserved</td>
+                            <td class="kern-nowrap">@queue.Failed</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="admin-divider-heading">Failed jobs (payloads omitted)</h3>
+        @if (Snapshot.Queues.FailedJobs.Count == 0)
+        {
+            <p class="kern-empty-state">No failed jobs recorded.</p>
+        }
+        else
+        {
+            <div class="kern-table-wrapper" role="region" aria-label="Failed jobs" tabindex="0">
+                <table class="kern-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Queue / Type</th>
+                            <th scope="col">Error (redacted)</th>
+                            <th scope="col">Attempts</th>
+                            <th scope="col">Failed (@UiContext.TimeZoneLabel)</th>
+                            @if (EnableSafeActions)
+                            {
+                                <th scope="col">Action</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (AdminFailedJobSummary job in Snapshot.Queues.FailedJobs)
+                        {
+                            <tr>
+                                <td class="kern-nowrap">@job.Id</td>
+                                <td class="kern-wrap admin-cell-limit">
+                                    <div class="kern-mono">@job.JobType</div>
+                                    <div class="kern-muted">@job.Queue</div>
+                                </td>
+                                <td class="kern-wrap admin-cell-wide">
+                                    <div><strong>@job.ExceptionType</strong></div>
+                                    <div class="kern-muted">@(string.IsNullOrEmpty(job.ExceptionMessage) ? "—" : job.ExceptionMessage)</div>
+                                </td>
+                                <td class="kern-nowrap">@job.Attempts</td>
+                                <td class="kern-nowrap">@UiContext.FormatTimestamp(job.FailedAt)</td>
+                                @if (EnableSafeActions)
+                                {
+                                    <td>
+                                        <form class="admin-inline-form" method="post" action="@($"{RoutePrefix}/actions/jobs/retry")">
+                                            <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                            <input type="hidden" name="jobId" value="@job.Id.ToString(CultureInfo.InvariantCulture)" />
+                                            <button type="submit" class="kern-btn kern-btn-primary admin-btn-compact">Retry #@job.Id</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>
+
+<section id="workflows" class="kern-card" aria-labelledby="workflows-heading">
+    <div class="kern-card-header">
+        <h2 id="workflows-heading" class="admin-section-title">Workflows</h2>
+        <span class="kern-muted">@(Snapshot.Workflows.Available ? $"{Snapshot.Workflows.Runs.Count} run(s) · payloads omitted" : "not registered")</span>
+    </div>
+    @if (!Snapshot.Workflows.Available)
+    {
+        <p class="kern-empty-state">Workflow subsystem (<code>IWorkflowStore</code>) is not registered.</p>
+    }
+    else if (Snapshot.Workflows.Runs.Count == 0)
+    {
+        <p class="kern-empty-state">No workflow runs recorded.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrapper" role="region" aria-labelledby="workflows-heading" tabindex="0">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Workflow</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Queue</th>
+                        <th scope="col">Updated (@UiContext.TimeZoneLabel)</th>
+                        <th scope="col">Failure (redacted)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminWorkflowRunItem run in Snapshot.Workflows.Runs)
+                    {
+                        <tr>
+                            <td class="kern-wrap admin-cell-limit">
+                                <div class="kern-mono">@run.WorkflowName</div>
+                                <div class="kern-muted kern-mono">@run.RunId.ToString("D")</div>
+                            </td>
+                            <td><span class="@WorkflowBadgeClass(run.Status)">@run.Status</span></td>
+                            <td class="kern-wrap kern-mono">@run.Queue</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(run.UpdatedAt)</td>
+                            <td class="kern-wrap admin-cell-limit kern-muted">
+                                @if (!string.IsNullOrEmpty(run.FailureType))
+                                {
+                                    <strong>@run.FailureType</strong>
+                                    <span> @(run.FailureMessage ?? string.Empty)</span>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section id="sessions" class="kern-card" aria-labelledby="sessions-heading">
+    <div class="kern-card-header">
+        <h2 id="sessions-heading" class="admin-section-title">Active sessions</h2>
+        <span class="kern-muted">@(Snapshot.Sessions.Available ? $"{Snapshot.Sessions.ActiveSessions.Count} active · keys & hashes never shown" : "not registered")</span>
+    </div>
+    @if (!Snapshot.Sessions.Available)
+    {
+        <p class="kern-empty-state">Auth session manager (<code>IKernSessionManager</code>) is not registered.</p>
+    }
+    else if (Snapshot.Sessions.ActiveSessions.Count == 0)
+    {
+        <p class="kern-empty-state">No active sessions found.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrapper" role="region" aria-labelledby="sessions-heading" tabindex="0">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Session ID</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Last seen (@UiContext.TimeZoneLabel)</th>
+                        <th scope="col">Expires (@UiContext.TimeZoneLabel)</th>
+                        @if (EnableSafeActions)
+                        {
+                            <th scope="col">Action</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminSessionItem session in Snapshot.Sessions.ActiveSessions)
+                    {
+                        <tr>
+                            <td class="kern-wrap kern-mono admin-cell-limit">@session.SessionId.ToString("D")</td>
+                            <td class="kern-wrap admin-cell-limit">@session.UserId</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(session.LastSeenAt)</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(session.ExpiresAt)</td>
+                            @if (EnableSafeActions)
+                            {
+                                <td>
+                                    <form class="admin-inline-form" method="post" action="@($"{RoutePrefix}/actions/sessions/revoke")">
+                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                        <input type="hidden" name="sessionId" value="@session.SessionId.ToString("D")" />
+                                        <button type="submit" class="kern-btn kern-btn-danger admin-btn-compact" aria-label="@($"Revoke session {session.SessionId:D}")">Revoke</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section id="cache-ratelimit" class="kern-card" aria-labelledby="cache-heading">
+    <div class="kern-card-header">
+        <h2 id="cache-heading" class="admin-section-title">Cache &amp; rate-limit windows</h2>
+        <span class="kern-muted">Keys, values, and client identifiers redacted</span>
+    </div>
+    <dl class="admin-stats-grid">
+        <div class="admin-stat-box">
+            <dt>Cache driver</dt>
+            <dd>@(Snapshot.Cache.Available ? (Snapshot.Cache.DriverName ?? "unknown") : "Not registered")</dd>
+        </div>
+        <div class="admin-stat-box">
+            <dt>Active cache entries</dt>
+            <dd>@(Snapshot.Cache.Available && Snapshot.Cache.ActiveEntryCount.HasValue ? Snapshot.Cache.ActiveEntryCount.Value.ToString(CultureInfo.InvariantCulture) : "—")</dd>
+        </div>
+        <div class="admin-stat-box">
+            <dt>Rate-limit driver</dt>
+            <dd>@(Snapshot.RateLimits.Available ? (Snapshot.RateLimits.DriverName ?? "unknown") : "Not registered")</dd>
+        </div>
+        <div class="admin-stat-box">
+            <dt>Active windows</dt>
+            <dd>@(Snapshot.RateLimits.Available ? Snapshot.RateLimits.ActiveWindows.Count.ToString(CultureInfo.InvariantCulture) : "—")</dd>
+        </div>
+    </dl>
+    @if (!Snapshot.RateLimits.Available)
+    {
+        <p class="kern-empty-state">Rate-limit store (<code>IRateLimitStore</code>) is not registered.</p>
+    }
+    else if (Snapshot.RateLimits.ActiveWindows.Count == 0)
+    {
+        <p class="kern-empty-state">No active rate-limit windows.</p>
+    }
+    else
+    {
+        <div class="kern-table-wrapper" role="region" aria-label="Active rate-limit windows" tabindex="0">
+            <table class="kern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Window</th>
+                        <th scope="col">Hits</th>
+                        <th scope="col">Start (@UiContext.TimeZoneLabel)</th>
+                        <th scope="col">End (@UiContext.TimeZoneLabel)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (AdminRateLimitWindowSummary window in Snapshot.RateLimits.ActiveWindows)
+                    {
+                        <tr>
+                            <td class="kern-mono">@window.Label</td>
+                            <td class="kern-nowrap">@window.HitCount</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(window.WindowStart)</td>
+                            <td class="kern-nowrap">@UiContext.FormatTimestamp(window.WindowEnd)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section id="audit" class="kern-card" aria-labelledby="audit-heading">
+    <div class="kern-card-header">
+        <h2 id="audit-heading" class="admin-section-title">Audit trail</h2>
+        <span class="kern-muted">@(Snapshot.Audit?.Available == true ? $"{Snapshot.Audit.TotalCount} total · identifiers hashed" : "not registered")</span>
+    </div>
+    @if (Snapshot.Audit is null || !Snapshot.Audit.Available)
+    {
+        <p class="kern-empty-state">Audit trail (<code>IKernAuditLog</code>) is not registered.</p>
+    }
+    else
+    {
+        <dl class="admin-stats-grid">
+            <div class="admin-stat-box">
+                <dt>Driver</dt>
+                <dd>@(Snapshot.Audit.DriverName ?? "unknown")</dd>
+            </div>
+            <div class="admin-stat-box">
+                <dt>Events (24h)</dt>
+                <dd>@Snapshot.Audit.Last24HoursCount</dd>
+            </div>
+            <div class="admin-stat-box">
+                <dt>Denied (24h)</dt>
+                <dd>@Snapshot.Audit.DeniedLast24HoursCount</dd>
+            </div>
+            <div class="admin-stat-box">
+                <dt>Failures (24h)</dt>
+                <dd>@Snapshot.Audit.FailureLast24HoursCount</dd>
+            </div>
+        </dl>
+        @if (Snapshot.Audit.RecentEvents.Count == 0)
+        {
+            <p class="kern-empty-state">No audit events recorded yet.</p>
+        }
+        else
+        {
+            <div class="kern-table-wrapper" role="region" aria-label="Recent audit events" tabindex="0">
+                <table class="kern-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Occurred (@UiContext.TimeZoneLabel)</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Outcome</th>
+                            <th scope="col">Actor</th>
+                            <th scope="col">Resource</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (AdminAuditEventItem evt in Snapshot.Audit.RecentEvents)
+                        {
+                            <tr>
+                                <td class="kern-nowrap">@evt.Id</td>
+                                <td class="kern-nowrap">@UiContext.FormatTimestamp(evt.OccurredAt)</td>
+                                <td class="kern-wrap kern-mono">@evt.Action</td>
+                                <td><span class="@AuditOutcomeBadgeClass(evt.Outcome)">@evt.Outcome</span></td>
+                                <td class="kern-wrap kern-mono admin-cell-limit">@evt.Actor</td>
+                                <td class="kern-wrap kern-mono admin-cell-limit">@evt.Resource</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>
+
+<section id="verify" class="kern-card" aria-labelledby="verify-heading">
+    <div class="kern-card-header">
+        <h2 id="verify-heading" class="admin-section-title">Latest Kern.Verify summary</h2>
+        @if (Snapshot.Verify.Available)
+        {
+            <span class="@(Snapshot.Verify.Passed == true ? "kern-badge kern-badge-success" : "kern-badge kern-badge-danger")">
+                @(Snapshot.Verify.Passed == true ? "Passed" : "Failed")
+            </span>
+        }
+        else
+        {
+            <span class="kern-muted">No report recorded</span>
+        }
+    </div>
+    @if (!Snapshot.Verify.Available)
+    {
+        <p class="kern-empty-state">No verification report has been recorded in this process yet. Run <code>kern verify</code> or execute <code>KernVerifyRunner</code>.</p>
+    }
+    else
+    {
+        <dl class="admin-stats-grid">
+            <div class="admin-stat-box">
+                <dt>Passed</dt>
+                <dd>@Snapshot.Verify.PassedCount / @Snapshot.Verify.Total</dd>
+            </div>
+            <div class="admin-stat-box">
+                <dt>Failed</dt>
+                <dd>@Snapshot.Verify.FailedCount</dd>
+            </div>
+            <div class="admin-stat-box">
+                <dt>Skipped</dt>
+                <dd>@Snapshot.Verify.SkippedCount</dd>
+            </div>
+            <div class="admin-stat-box">
+                <dt>Recorded (@UiContext.TimeZoneLabel)</dt>
+                <dd>@(Snapshot.Verify.TimestampUtc.HasValue ? UiContext.FormatTimestamp(Snapshot.Verify.TimestampUtc.Value) : "—")</dd>
+            </div>
+        </dl>
+        @if (Snapshot.Verify.Checks.Count > 0)
+        {
+            <div class="kern-table-wrapper" role="region" aria-label="Verification checks" tabindex="0">
+                <table class="kern-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Check</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (AdminVerifyCheckSummary check in Snapshot.Verify.Checks)
+                        {
+                            <tr>
+                                <td class="kern-wrap kern-mono admin-cell-limit">@check.Name</td>
+                                <td class="kern-nowrap">@check.Category</td>
+                                <td><span class="@VerifyBadgeClass(check.Status)">@check.Status</span></td>
+                                <td class="kern-wrap admin-cell-wide kern-muted">@check.Message</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>
+
+@if (Snapshot.Permissions is { Available: true } permissions)
+{
+    <section class="kern-card admin-section" id="permissions" aria-labelledby="admin-permissions-heading">
+        <div class="admin-section-header">
+            <h2 id="admin-permissions-heading">Permissions &amp; Roles</h2>
+            <span class="kern-badge kern-badge-info">@permissions.DriverName</span>
+        </div>
+        <p class="kern-muted">
+            @permissions.DeclaredPermissionCount declared permissions across @permissions.Roles.Count roles (user assignments omitted).
+        </p>
+        @if (permissions.Roles.Count > 0)
+        {
+            <div class="kern-table-wrap">
+                <table class="kern-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Role</th>
+                            <th scope="col">Kind</th>
+                            <th scope="col">Permissions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (AdminRoleSummary role in permissions.Roles)
+                        {
+                            <tr>
+                                <td class="kern-wrap kern-mono">@role.Name</td>
+                                <td class="kern-nowrap">@(role.IsSystem ? "System" : "Custom")</td>
+                                <td class="kern-nowrap">@role.PermissionCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@if (Snapshot.Settings is { Available: true } settingsSnapshot)
+{
+    <section class="kern-card admin-section" id="settings" aria-labelledby="admin-settings-heading">
+        <div class="admin-section-header">
+            <h2 id="admin-settings-heading">Settings</h2>
+            <span class="kern-badge kern-badge-info">@settingsSnapshot.DriverName</span>
+        </div>
+        <p class="kern-muted">
+            @settingsSnapshot.DeclaredCount declared settings (@settingsSnapshot.SecretCount secrets masked), @settingsSnapshot.GlobalOverrideCount global overrides persisted.
+        </p>
+    </section>
+}
+
+@code {
+    [Parameter]
+    public required AdminDashboardSnapshot Snapshot { get; set; }
+
+    [Parameter]
+    public string RoutePrefix { get; set; } = KernAdminOptions.DefaultRoutePrefix;
+
+    [Parameter]
+    public bool EnableSafeActions { get; set; } = true;
+
+    [Parameter]
+    public required KernUiContext UiContext { get; set; }
+
+    [Parameter]
+    public string AntiforgeryFieldName { get; set; } = "__RequestVerificationToken";
+
+    [Parameter]
+    public string AntiforgeryToken { get; set; } = string.Empty;
+
+    private static string WorkflowBadgeClass(string status) => status switch
+    {
+        "Completed" => "kern-badge kern-badge-success",
+        "Failed" => "kern-badge kern-badge-danger",
+        "Waiting" or "Sleeping" or "Pending" => "kern-badge kern-badge-warning",
+        "Running" => "kern-badge kern-badge-info",
+        _ => "kern-badge kern-badge-info",
+    };
+
+    private static string VerifyBadgeClass(string status) => status switch
+    {
+        "Passed" => "kern-badge kern-badge-success",
+        "Failed" => "kern-badge kern-badge-danger",
+        _ => "kern-badge kern-badge-warning",
+    };
+
+    private static string AuditOutcomeBadgeClass(string outcome) => outcome switch
+    {
+        "success" => "kern-badge kern-badge-success",
+        "denied" => "kern-badge kern-badge-warning",
+        "failure" => "kern-badge kern-badge-danger",
+        _ => "kern-badge kern-badge-info",
+    };
+}

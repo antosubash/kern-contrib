@@ -1,0 +1,55 @@
+# kern-contrib
+
+Official contrib packages for the [Kern](https://github.com/antosubash/kern) .NET 11 monolith framework, shipped as independent NuGet packages (`Kern.Contrib.*`) with strict module boundaries.
+
+## Core vs. Contrib
+
+- **[`antosubash/kern`](https://github.com/antosubash/kern)** is the framework: the spine (`Kern.Core`, `Kern.Cli`, `Kern.Generators`, `Kern.Testing`, `Kern.Verify`), foundational web/infrastructure primitives (`Kern.Data`, `Kern.Jobs`, `Kern.Auth`, `Kern.Realtime`, `Kern.Mail`, `Kern.Storage`, `Kern.Cache`, `Kern.RateLimiting`, `Kern.Inertia`, `Kern.Observability`, `Kern.AI`, `Kern.Redis`), and shared Rule 16 UI primitives (`Kern.Core.UI`).
+- **`antosubash/kern-contrib`** holds official feature-specific and domain-specific `IKernPackage` modules—anything that ships its own opinionated UI pages, routes, CSS, or vertical domain tables—built strictly on `Kern.*` public APIs.
+
+## Packages
+
+| Package | Namespace | Purpose | Guide |
+| --- | --- | --- | --- |
+| `Kern.Contrib.Admin` | `Kern.Contrib.Admin` | Fail-closed zero-JS Blazor SSR operational dashboard and control plane (`/_kern/admin`) | [docs/admin.md](docs/admin.md) |
+
+## Installation
+
+Install only the contrib packages your application uses:
+
+```bash
+dotnet add package Kern.Contrib.Admin
+```
+
+Then register the package explicitly in `Bootstrap/AppOptions.cs`:
+
+```csharp
+using Kern.Contrib.Admin;
+
+options.Packages.Add(new KernAdminPackage(static admin =>
+{
+    admin.AuthorizationPolicy = "KernAdmin";
+    admin.Title = "My App Admin";
+}));
+```
+
+## Developing from Source
+
+Requires **.NET 11** (`11.0.x`). When a sibling `../kern` checkout exists, `Directory.Build.props` automatically links against local `Kern.*` project references (override with `-p:KernLocalPath=/path/to/kern`, or force NuGet packages with `-p:UseLocalKern=false`).
+
+```bash
+dotnet restore Kern.Contrib.slnx
+dotnet build Kern.Contrib.slnx --no-restore -warnaserror
+dotnet format Kern.Contrib.slnx --no-restore --verify-no-changes
+bash scripts/check-file-lines.sh
+dotnet test --solution Kern.Contrib.slnx --no-build
+```
+
+## Contributing
+
+- Read [AGENTS.md](AGENTS.md), [RULES.md](RULES.md), [REVIEW.md](REVIEW.md), and [docs/decisions.md](docs/decisions.md) before proposing changes.
+- Never work around a missing framework capability by importing private internals or duplicating `Kern.Core` plumbing here. Open a feature/hook issue on [`antosubash/kern`](https://github.com/antosubash/kern/issues), land the general-purpose hook in `kern` first, and build on it here.
+
+## License
+
+MIT

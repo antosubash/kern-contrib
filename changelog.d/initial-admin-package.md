@@ -1,0 +1,2 @@
+- Initialized `antosubash/kern-contrib` with strict Core vs. Contrib boundaries, automated module boundary tests (`Kern.Contrib.Boundaries.Tests`), and dual local-checkout / NuGet reference support.
+- Migrated `Kern.Admin` from `antosubash/kern` as `Kern.Contrib.Admin` with full security, control-plane, audit/maintenance integration, and standalone Playwright UI test coverage.

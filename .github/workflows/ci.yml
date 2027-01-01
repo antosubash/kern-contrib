@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Build, lint, and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kern-contrib
+        uses: actions/checkout@v4
+        with:
+          path: kern-contrib
+
+      - name: Checkout kern (sibling local reference)
+        uses: actions/checkout@v4
+        with:
+          repository: antosubash/kern
+          path: kern
+
+      - name: Check 600-line file cap
+        working-directory: kern-contrib
+        run: bash scripts/check-file-lines.sh
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Restore NuGet packages
+        working-directory: kern-contrib
+        run: dotnet restore Kern.Contrib.slnx
+
+      - name: Build solution (warnings as errors)
+        working-directory: kern-contrib
+        run: dotnet build Kern.Contrib.slnx --no-restore -warnaserror
+
+      - name: Verify C# formatting
+        working-directory: kern-contrib
+        run: dotnet format Kern.Contrib.slnx --no-restore --verify-no-changes
+
+      - name: Install Playwright Chromium
+        working-directory: kern-contrib
+        run: pwsh tests/Kern.Contrib.Admin.Tests/bin/Debug/net11.0/playwright.ps1 install chromium --with-deps
+
+      - name: Run test suite
+        working-directory: kern-contrib
+        run: dotnet test --solution Kern.Contrib.slnx --no-build

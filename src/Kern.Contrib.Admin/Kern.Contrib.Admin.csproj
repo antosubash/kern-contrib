@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageDescription>Official kern-contrib fail-closed operational dashboard package for Kern monoliths: routes, health, maintenance mode, feature flags, audit log, durable queues, workflows, active sessions, cache stats, redacted rate-limit windows, and latest Kern.Verify summary built on shared Rule 16 UI primitives.</PackageDescription>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' == 'true'">
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Auth/Kern.Auth.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Cache/Kern.Cache.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Core/Kern.Core.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Jobs/Kern.Jobs.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.RateLimiting/Kern.RateLimiting.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Verify/Kern.Verify.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' != 'true'">
+    <PackageReference Include="Kern.Auth" />
+    <PackageReference Include="Kern.Cache" />
+    <PackageReference Include="Kern.Core" />
+    <PackageReference Include="Kern.Jobs" />
+    <PackageReference Include="Kern.RateLimiting" />
+    <PackageReference Include="Kern.Verify" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\kern-admin.css" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

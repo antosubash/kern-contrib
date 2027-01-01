@@ -1,0 +1,33 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Default dev/initial version; releases are tag-driven and override via -p:VersionPrefix=<semver>. -->
+    <VersionPrefix>0.0.1</VersionPrefix>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Authors>Kern Contributors</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/antosubash/kern-contrib</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/antosubash/kern-contrib.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>kern;kern-contrib;dotnet;aspnet-core;monolith;blazor-ssr;multi-node</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Automatically link against a sibling ../kern checkout when present, or override with -p:KernLocalPath=... -->
+    <KernLocalPath Condition="'$(KernLocalPath)' == '' And Exists('$(MSBuildThisFileDirectory)../kern/src/Kern.Core/Kern.Core.csproj')">$(MSBuildThisFileDirectory)../kern</KernLocalPath>
+    <UseLocalKern Condition="'$(UseLocalKern)' == '' And '$(KernLocalPath)' != ''">true</UseLocalKern>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="BannedSymbols.txt" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+P:System.Threading.Tasks.Task`1.Result;Do not block on async work. Use await instead.
+M:System.Threading.Tasks.Task.Wait;Do not block on async work. Use await instead.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Do not block on async work. Use await instead.
+M:System.Threading.Tasks.Task.Wait(System.Int32);Do not block on async work. Use await instead.
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Do not block on async work. Use await instead.
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Do not block on async work. Use await instead.
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Do not block on async work. Use await instead.
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Do not block on async work. Use await instead.
+P:System.DateTime.Now;Inject TimeProvider instead of reading system clock directly.
+P:System.DateTime.UtcNow;Inject TimeProvider instead of reading system clock directly.
+P:System.DateTimeOffset.Now;Inject TimeProvider instead of reading system clock directly.
+P:System.DateTimeOffset.UtcNow;Inject TimeProvider instead of reading system clock directly.
+M:System.Net.Http.HttpClient.#ctor;Use IHttpClientFactory instead of instantiating HttpClient directly.
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler);Use IHttpClientFactory instead of instantiating HttpClient directly.
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler,System.Boolean);Use IHttpClientFactory instead of instantiating HttpClient directly.
+M:System.Reflection.Assembly.GetTypes;Prefer explicit wiring or C# Source Generators over runtime reflection scanning.

@@ -1,0 +1,30 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+*.nupkg
+*.snupkg
+TestResults/
+coverage/
+artifacts/
+
+# Node / Vite
+node_modules/
+samples/Kern.Playground/wwwroot/build/
+samples/Kern.Playground/wwwroot/hot
+dist/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+.idea/

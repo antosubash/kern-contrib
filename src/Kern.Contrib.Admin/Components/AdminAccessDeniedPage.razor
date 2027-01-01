@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="@UiContext.HtmlLang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Access denied — @Title</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='20' font-weight='800' fill='%23fff'%3EK%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernAdminOptions.StylesheetPath" />
+</head>
+<body>
+    <a class="kern-skip-link" href="#access-denied-main">Skip to main content</a>
+
+    <main id="access-denied-main" class="kern-container kern-main">
+        <section class="admin-error-panel" aria-labelledby="access-denied-heading">
+            <p class="admin-eyebrow">HTTP 403 · Forbidden</p>
+            <h1 id="access-denied-heading">Access denied</h1>
+            <p class="kern-muted">Your account does not satisfy the required authorization policy for @Title.</p>
+            <div>
+                <a class="kern-btn kern-btn-secondary" href="/">Return home</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Kern Admin";
+
+    [Parameter]
+    public required KernUiContext UiContext { get; set; }
+}

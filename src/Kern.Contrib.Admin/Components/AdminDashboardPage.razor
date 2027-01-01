@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="@UiContext.HtmlLang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Snapshot.Title</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='20' font-weight='800' fill='%23fff'%3EK%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernAdminOptions.StylesheetPath" />
+</head>
+<body>
+    <a class="kern-skip-link" href="#admin-main">Skip to main content</a>
+
+    <header class="kern-header">
+        <div class="kern-container kern-header-inner">
+            <a class="kern-brand" href="@RoutePrefix">
+                <span class="kern-brand-badge" aria-hidden="true">K</span>
+                <span>@Snapshot.Title</span>
+            </a>
+            <nav class="kern-nav" aria-label="Primary navigation">
+                <a href="@RoutePrefix" aria-current="page">Dashboard</a>
+                <a href="@($"{RoutePrefix}/api/snapshot")">JSON Snapshot</a>
+                <a href="/">App Home</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="admin-main" class="kern-container kern-main">
+        @if (!string.IsNullOrEmpty(FlashMessage))
+        {
+            string alertClass = FlashKind == "warning" ? "kern-alert kern-alert-warning" : "kern-alert kern-alert-success";
+            <div class="@alertClass" role="status" aria-live="polite">@FlashMessage</div>
+        }
+
+        @if (Snapshot.Maintenance is { Available: true, IsEnabled: true } maintenance)
+        {
+            <div class="kern-alert kern-alert-warning" role="status" aria-live="polite">
+                <strong>Maintenance mode active</strong>
+                (driver: @maintenance.DriverName, retry-after: @(maintenance.RetryAfterSeconds)s, queue workers: @(maintenance.PauseQueueWorkers ? "paused" : "running")).
+                @if (EnableSafeActions)
+                {
+                    <form method="post" action="@($"{RoutePrefix}/actions/maintenance/toggle")" class="admin-inline-form-spaced">
+                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                        <input type="hidden" name="mode" value="up" />
+                        <button type="submit" class="kern-btn kern-btn-secondary">Bring App Up</button>
+                    </form>
+                }
+            </div>
+        }
+        else if (EnableSafeActions && Snapshot.Maintenance is { Available: true, IsEnabled: false })
+        {
+            <div class="admin-maintenance-bar">
+                <form method="post" action="@($"{RoutePrefix}/actions/maintenance/toggle")" class="admin-inline-form">
+                    <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                    <input type="hidden" name="mode" value="down" />
+                    <button type="submit" class="kern-btn kern-btn-secondary">Enable Maintenance Mode</button>
+                </form>
+            </div>
+        }
+
+        <section class="admin-hero" aria-labelledby="admin-heading">
+            <p class="admin-eyebrow">Kern Operations · Zero JavaScript · Fail-Closed</p>
+            <h1 id="admin-heading">@Snapshot.Title</h1>
+            <p class="admin-meta">
+                <span>Generated: @UiContext.FormatTimestampWithZone(Snapshot.GeneratedAtUtc)</span>
+                <span>Time zone: @UiContext.TimeZoneLabel</span>
+                <span>Health: @Snapshot.Health.Status</span>
+            </p>
+            <nav class="admin-subnav" aria-label="Dashboard sections">
+                <a href="#routes">Routes</a>
+                <a href="#health">Health</a>
+                <a href="#queues">Queues</a>
+                <a href="#workflows">Workflows</a>
+                <a href="#sessions">Sessions</a>
+                <a href="#cache-ratelimit">Cache &amp; Rate Limits</a>
+                <a href="#audit">Audit</a>
+                <a href="#verify">Verify</a>
+            </nav>
+        </section>
+
+        <section class="admin-metrics" aria-label="Summary metrics">
+            <article class="admin-metric">
+                <span class="admin-metric-label">Health</span>
+                <span class="admin-metric-value">@Snapshot.Health.Status</span>
+                <span class="admin-metric-note">@Snapshot.Health.Checks.Count checks</span>
+            </article>
+            <article class="admin-metric">
+                <span class="admin-metric-label">Routes</span>
+                <span class="admin-metric-value">@Snapshot.Routes.Count</span>
+                <span class="admin-metric-note">registered</span>
+            </article>
+            <article class="admin-metric">
+                <span class="admin-metric-label">Failed Jobs</span>
+                <span class="admin-metric-value">@(Snapshot.Queues.Available ? Snapshot.Queues.FailedJobs.Count.ToString(CultureInfo.InvariantCulture) : "—")</span>
+                <span class="admin-metric-note">@(Snapshot.Queues.Available ? $"{Snapshot.Queues.Queues.Count} queue(s)" : "not registered")</span>
+            </article>
+            <article class="admin-metric">
+                <span class="admin-metric-label">Workflows</span>
+                <span class="admin-metric-value">@(Snapshot.Workflows.Available ? Snapshot.Workflows.Runs.Count.ToString(CultureInfo.InvariantCulture) : "—")</span>
+                <span class="admin-metric-note">@(Snapshot.Workflows.Available ? "recent runs" : "not registered")</span>
+            </article>
+            <article class="admin-metric">
+                <span class="admin-metric-label">Sessions</span>
+                <span class="admin-metric-value">@(Snapshot.Sessions.Available ? Snapshot.Sessions.ActiveSessions.Count.ToString(CultureInfo.InvariantCulture) : "—")</span>
+                <span class="admin-metric-note">@(Snapshot.Sessions.Available ? "active" : "not registered")</span>
+            </article>
+            <article class="admin-metric">
+                <span class="admin-metric-label">Verify</span>
+                <span class="admin-metric-value">@(Snapshot.Verify.Available ? (Snapshot.Verify.Passed == true ? "Pass" : "Fail") : "—")</span>
+                <span class="admin-metric-note">@(Snapshot.Verify.Available ? $"{Snapshot.Verify.PassedCount}/{Snapshot.Verify.Total} passed" : "no report yet")</span>
+            </article>
+        </section>
+
+        <section id="health" class="kern-card" aria-labelledby="health-heading">
+            <div class="kern-card-header">
+                <h2 id="health-heading" class="admin-section-title">Health checks</h2>
+                <span class="@HealthBadgeClass(Snapshot.Health.Status)">@Snapshot.Health.Status</span>
+            </div>
+            @if (!Snapshot.Health.Available)
+            {
+                <p class="kern-empty-state">Health checks service is not registered in this application.</p>
+            }
+            else if (Snapshot.Health.Checks.Count == 0)
+            {
+                <p class="kern-empty-state">Overall status is @Snapshot.Health.Status with no individual health checks registered.</p>
+            }
+            else
+            {
+                <div class="kern-table-wrapper" role="region" aria-labelledby="health-heading" tabindex="0">
+                    <table class="kern-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Check</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Duration (ms)</th>
+                                <th scope="col">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (AdminHealthCheckItem check in Snapshot.Health.Checks)
+                            {
+                                <tr>
+                                    <td class="kern-wrap kern-mono">@check.Name</td>
+                                    <td><span class="@HealthBadgeClass(check.Status)">@check.Status</span></td>
+                                    <td class="kern-nowrap">@check.DurationMs.ToString("0.00", CultureInfo.InvariantCulture)</td>
+                                    <td class="kern-wrap kern-muted">@(string.IsNullOrEmpty(check.Description) ? "—" : check.Description)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section id="routes" class="kern-card" aria-labelledby="routes-heading">
+            <div class="kern-card-header">
+                <h2 id="routes-heading" class="admin-section-title">Registered routes</h2>
+                <span class="kern-muted">@Snapshot.Routes.Count total</span>
+            </div>
+            @if (Snapshot.Routes.Count == 0)
+            {
+                <p class="kern-empty-state">No application routes are registered.</p>
+            }
+            else
+            {
+                <div class="kern-table-wrapper" role="region" aria-labelledby="routes-heading" tabindex="0">
+                    <table class="kern-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Methods</th>
+                                <th scope="col">Pattern</th>
+                                <th scope="col">Name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (AdminRouteSummary route in Snapshot.Routes)
+                            {
+                                <tr>
+                                    <td class="kern-nowrap"><span class="admin-code-pill">@string.Join(", ", route.Methods)</span></td>
+                                    <td class="kern-wrap kern-mono admin-cell-wide">@route.Pattern</td>
+                                    <td class="kern-wrap kern-muted">@(string.IsNullOrEmpty(route.Name) ? "—" : route.Name)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <AdminOperationsSections Snapshot="Snapshot"
+                                 RoutePrefix="@RoutePrefix"
+                                 EnableSafeActions="EnableSafeActions"
+                                 UiContext="UiContext"
+                                 AntiforgeryFieldName="@AntiforgeryFieldName"
+                                 AntiforgeryToken="@AntiforgeryToken" />
+    </main>
+
+    <footer class="kern-footer">
+        <div class="kern-container kern-footer-inner">
+            <span>@Snapshot.Title · Secret-redacted operational view</span>
+            <span>Time zone: @UiContext.TimeZoneLabel</span>
+        </div>
+    </footer>
+</body>
+</html>
+
+@code {
+    [Parameter]
+    public required AdminDashboardSnapshot Snapshot { get; set; }
+
+    [Parameter]
+    public string RoutePrefix { get; set; } = KernAdminOptions.DefaultRoutePrefix;
+
+    [Parameter]
+    public bool EnableSafeActions { get; set; } = true;
+
+    [Parameter]
+    public required KernUiContext UiContext { get; set; }
+
+    [Parameter]
+    public string AntiforgeryFieldName { get; set; } = "__RequestVerificationToken";
+
+    [Parameter]
+    public string AntiforgeryToken { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? FlashKind { get; set; }
+
+    [Parameter]
+    public string? FlashMessage { get; set; }
+
+    private static string HealthBadgeClass(string status) => status switch
+    {
+        "Healthy" => "kern-badge kern-badge-success",
+        "Degraded" => "kern-badge kern-badge-warning",
+        "Unhealthy" => "kern-badge kern-badge-danger",
+        _ => "kern-badge kern-badge-info",
+    };
+}

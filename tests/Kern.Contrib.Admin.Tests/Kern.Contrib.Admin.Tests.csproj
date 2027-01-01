@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kern.Contrib.Admin\Kern.Contrib.Admin.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' == 'true'">
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Auth/Kern.Auth.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Cache/Kern.Cache.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Core/Kern.Core.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Data/Kern.Data.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Jobs/Kern.Jobs.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.RateLimiting/Kern.RateLimiting.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Realtime/Kern.Realtime.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Verify/Kern.Verify.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' != 'true'">
+    <PackageReference Include="Kern.Auth" />
+    <PackageReference Include="Kern.Cache" />
+    <PackageReference Include="Kern.Core" />
+    <PackageReference Include="Kern.Data" />
+    <PackageReference Include="Kern.Jobs" />
+    <PackageReference Include="Kern.RateLimiting" />
+    <PackageReference Include="Kern.Realtime" />
+    <PackageReference Include="Kern.Verify" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

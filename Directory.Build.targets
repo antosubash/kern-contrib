@@ -1,0 +1,60 @@
+<Project>
+  <UsingTask
+    TaskName="CheckMaxFileLineCountTask"
+    TaskFactory="RoslynCodeTaskFactory"
+    AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <MaxLines ParameterType="System.Int32" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        foreach (var item in Files)
+        {
+          var path = item.GetMetadata("FullPath");
+          if (string.IsNullOrEmpty(path) || !File.Exists(path))
+          {
+            continue;
+          }
+
+          var normalized = path.Replace('\\', '/');
+          if (normalized.Contains("/obj/") ||
+              normalized.Contains("/bin/") ||
+              normalized.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase) ||
+              normalized.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))
+          {
+            continue;
+          }
+
+          var count = 0;
+          using (var reader = new StreamReader(path))
+          {
+            while (reader.ReadLine() is not null)
+            {
+              count++;
+            }
+          }
+
+          if (count > MaxLines)
+          {
+            Log.LogError("File '{0}' has {1} lines, which exceeds the maximum allowed {2} lines.", path, count, MaxLines);
+          }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="EnforceMaxFileLineCount" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <_KernLineCheckFiles Include="$(MSBuildProjectDirectory)/**/*.cs" Exclude="$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**" />
+      <_KernLineCheckFiles Include="$(MSBuildProjectDirectory)/**/*.razor" Exclude="$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**" />
+    </ItemGroup>
+    <CheckMaxFileLineCountTask Files="@(_KernLineCheckFiles)" MaxLines="600" />
+  </Target>
+
+  <ItemGroup Condition="'$(IsPackable)' != 'false' And !Exists('$(MSBuildProjectDirectory)/README.md')">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>
