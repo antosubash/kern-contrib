@@ -1,0 +1,1 @@
+- Added `Kern.Contrib.Pages` visual block page builder with safe built-in blocks, extensible `IPageBlockRenderer`, fail-closed CSRF-protected SSR studio with zero-build vanilla JS drag-and-drop reordering, `PostgresPageStore`/`InMemoryPageStore`, and `pages:list` CLI command.

@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\src\Kern.Contrib.Monitor\Kern.Contrib.Monitor.csproj" />
     <ProjectReference Include="..\..\src\Kern.Contrib.Analytics\Kern.Contrib.Analytics.csproj" />
     <ProjectReference Include="..\..\src\Kern.Contrib.ML\Kern.Contrib.ML.csproj" />
+    <ProjectReference Include="..\..\src\Kern.Contrib.Pages\Kern.Contrib.Pages.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseLocalKern)' == 'true'">

@@ -100,14 +100,14 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: bash scripts/release-dry-run.sh --version "$RELEASE_VERSION" --output ./artifacts/nupkgs --use-local-kern false
 
-      - name: Verify all 6 Kern.Contrib.* packages
+      - name: Verify all 7 Kern.Contrib.* packages
         shell: bash
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           count="$(find ./artifacts/nupkgs -maxdepth 1 -type f -name "Kern.Contrib.*.${RELEASE_VERSION}.nupkg" | wc -l | tr -d '[:space:]')"
-          if [[ "$count" != "6" ]]; then
-            echo "ERROR: Expected 6 Kern.Contrib.*.${RELEASE_VERSION}.nupkg files, found $count." >&2
+          if [[ "$count" != "7" ]]; then
+            echo "ERROR: Expected 7 Kern.Contrib.*.${RELEASE_VERSION}.nupkg files, found $count." >&2
             ls -la ./artifacts/nupkgs >&2
             exit 1
           fi

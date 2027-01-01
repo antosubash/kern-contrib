@@ -17,6 +17,7 @@ Official contrib packages for the [Kern](https://github.com/antosubash/kern) .NE
 | `Kern.Contrib.Monitor` | `Kern.Contrib.Monitor` | Correlated activity inspector and time-bucketed health monitor (`/_kern/monitor`) | [docs/monitor.md](docs/monitor.md) |
 | `Kern.Contrib.Analytics` | `Kern.Contrib.Analytics` | Privacy-first, cookie-free page-visit and event analytics (`/_kern/analytics`) | [docs/analytics.md](docs/analytics.md) |
 | `Kern.Contrib.ML` | `Kern.Contrib.ML` | Zero-runtime-dependency ML model serving spine (`InferencePool`, `MicroBatcher`, `ModelRegistry`, `ArtifactStager`) | [docs/ml.md](docs/ml.md) |
+| `Kern.Contrib.Pages` | `Kern.Contrib.Pages` | Visual block page builder with safe SSR rendering, revision history, and fail-closed drag-and-drop studio (`/_kern/pages`) | [docs/pages.md](docs/pages.md) |
 
 ## Installation
 
