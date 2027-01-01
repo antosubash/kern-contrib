@@ -8,7 +8,10 @@ namespace Kern.Contrib.Boundaries.Tests;
 
 public sealed class ModuleBoundaryTests
 {
-    private static readonly Dictionary<string, HashSet<string>> _allowedCrossModuleReferences = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, HashSet<string>> _allowedCrossModuleReferences = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Kern.Contrib.Content"] = new(StringComparer.OrdinalIgnoreCase) { "Kern.Contrib.Pages" },
+    };
 
     [Fact]
     public void ContribPackages_HaveNoDisallowedCrossModuleReferences()
