@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="@UiContext.HtmlLang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Team.Name — @Title</title>
+    <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernTeamsOptions.StylesheetPath" />
+</head>
+<body>
+    <main class="teams-shell">
+        <header class="teams-header">
+            <div>
+                <p><a href="@RoutePrefix">&larr; All teams</a></p>
+                <h1 class="teams-title">@Team.Name</h1>
+                <p>Slug: <code>@Team.Slug</code> · Your role: <span class="teams-badge">@CurrentUserRole</span></p>
+            </div>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(StatusMessage))
+        {
+            <div class="teams-status" role="status">@StatusMessage</div>
+        }
+
+        <div class="teams-grid">
+            <section class="teams-card" aria-labelledby="members-heading">
+                <h2 id="members-heading">Members (@Members.Count)</h2>
+                <ul class="teams-list">
+                    @foreach (TeamMemberRecord member in Members)
+                    {
+                        <li class="teams-row">
+                            <div class="teams-meta">
+                                <strong>@KernTeamManager.RedactUserId(member.UserId)</strong>
+                                <div><span class="teams-badge">@member.Role</span> · Joined @UiContext.FormatTimestamp(member.JoinedAt)</div>
+                            </div>
+                            @if (CanManageMembers)
+                            {
+                                <div class="teams-actions">
+                                    <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/members/role")" class="teams-actions">
+                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                        <input type="hidden" name="userId" value="@member.UserId" />
+                                        <select name="role" aria-label="Role">
+                                            @foreach (TeamRoleDefinition role in Roles)
+                                            {
+                                                <option value="@role.Name" selected="@(role.Name == member.Role)">@(role.Label ?? role.Name)</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="teams-btn teams-btn-secondary">Update</button>
+                                    </form>
+                                    <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/members/remove")">
+                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                        <input type="hidden" name="userId" value="@member.UserId" />
+                                        <button type="submit" class="teams-btn teams-btn-secondary">Remove</button>
+                                    </form>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="teams-card" aria-labelledby="invitations-heading">
+                <h2 id="invitations-heading">Pending Invitations (@Invitations.Count)</h2>
+                @if (Invitations.Count == 0)
+                {
+                    <p>No pending invitations.</p>
+                }
+                else
+                {
+                    <ul class="teams-list">
+                        @foreach (TeamInvitationRecord invite in Invitations)
+                        {
+                            <li class="teams-row">
+                                <div class="teams-meta">
+                                    <strong>@invite.RedactedEmail</strong>
+                                    <div><span class="teams-badge">@invite.Role</span> · Expires @UiContext.FormatTimestamp(invite.ExpiresAt)</div>
+                                </div>
+                                @if (CanManageMembers)
+                                {
+                                    <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/invitations/revoke")">
+                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                        <input type="hidden" name="invitationId" value="@invite.Id" />
+                                        <button type="submit" class="teams-btn teams-btn-secondary">Revoke</button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (CanManageMembers)
+                {
+                    <hr />
+                    <h3>Invite Member</h3>
+                    <form class="teams-form" method="post" action="@($"{RoutePrefix}/{Team.Slug}/invitations/create")">
+                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                        <label>
+                            Email address
+                            <input type="email" name="email" required maxlength="254" autocomplete="email" />
+                        </label>
+                        <label>
+                            Role
+                            <select name="role">
+                                @foreach (TeamRoleDefinition role in Roles)
+                                {
+                                    <option value="@role.Name" selected="@(role.Name == DefaultMemberRole)">@(role.Label ?? role.Name)</option>
+                                }
+                            </select>
+                        </label>
+                        <button type="submit" class="teams-btn">Create invitation</button>
+                    </form>
+                }
+            </section>
+        </div>
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string RoutePrefix { get; set; }
+
+    [Parameter, EditorRequired]
+    public required KernUiContext UiContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TeamRecord Team { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string CurrentUserRole { get; set; }
+
+    [Parameter, EditorRequired]
+    public required bool CanManageMembers { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<TeamMemberRecord> Members { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<TeamInvitationRecord> Invitations { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<TeamRoleDefinition> Roles { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string DefaultMemberRole { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string AntiforgeryFieldName { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string AntiforgeryToken { get; set; }
+
+    [Parameter]
+    public string? StatusMessage { get; set; }
+}

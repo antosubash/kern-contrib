@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="@UiContext.HtmlLang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Title</title>
+    <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernTeamsOptions.StylesheetPath" />
+</head>
+<body>
+    <main class="teams-shell">
+        <header class="teams-header">
+            <div>
+                <h1 class="teams-title">@Title</h1>
+                @if (TeamContext.CurrentTeam is not null)
+                {
+                    <p>Active team: <strong>@TeamContext.CurrentTeam.Name</strong> (<span class="teams-badge">@TeamContext.CurrentRole</span>)</p>
+                }
+            </div>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(StatusMessage))
+        {
+            <div class="teams-status" role="status">@StatusMessage</div>
+        }
+
+        <div class="teams-grid">
+            <section class="teams-card" aria-labelledby="your-teams-heading">
+                <h2 id="your-teams-heading">Your Teams (@TeamContext.Memberships.Count)</h2>
+                @if (TeamContext.Memberships.Count == 0)
+                {
+                    <p>You do not belong to any teams yet. Create one to get started.</p>
+                }
+                else
+                {
+                    <ul class="teams-list">
+                        @foreach (TeamMembershipSummary m in TeamContext.Memberships)
+                        {
+                            bool isCurrent = TeamContext.CurrentTeam?.Id == m.TeamId;
+                            <li class="teams-row">
+                                <div class="teams-meta">
+                                    <strong><a href="@($"{RoutePrefix}/{m.TeamSlug}")">@m.TeamName</a></strong>
+                                    <div><span class="teams-badge">@m.Role</span> @if (isCurrent) { <span class="teams-badge">Active</span> }</div>
+                                </div>
+                                <div class="teams-actions">
+                                    @if (!isCurrent)
+                                    {
+                                        <form method="post" action="@($"{RoutePrefix}/switch")">
+                                            <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                            <input type="hidden" name="teamId" value="@m.TeamId" />
+                                            <button type="submit" class="teams-btn teams-btn-secondary">Switch</button>
+                                        </form>
+                                    }
+                                    <a href="@($"{RoutePrefix}/{m.TeamSlug}")">Manage</a>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="teams-card" aria-labelledby="create-team-heading">
+                <h2 id="create-team-heading">Create Team</h2>
+                <form class="teams-form" method="post" action="@($"{RoutePrefix}/create")">
+                    <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                    <label>
+                        Team name
+                        <input type="text" name="name" required maxlength="100" autocomplete="organization" />
+                    </label>
+                    <label>
+                        Slug (optional)
+                        <input type="text" name="slug" maxlength="63" placeholder="acme-eng" />
+                    </label>
+                    <button type="submit" class="teams-btn">Create team</button>
+                </form>
+
+                <hr />
+
+                <h2 id="accept-invite-heading">Accept Invitation</h2>
+                <form class="teams-form" method="post" action="@($"{RoutePrefix}/invitations/accept")">
+                    <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                    <label>
+                        Invitation token
+                        <input type="text" name="token" required autocomplete="off" />
+                    </label>
+                    <button type="submit" class="teams-btn teams-btn-secondary">Accept invitation</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string RoutePrefix { get; set; }
+
+    [Parameter, EditorRequired]
+    public required KernUiContext UiContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TeamContext TeamContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string AntiforgeryFieldName { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string AntiforgeryToken { get; set; }
+
+    [Parameter]
+    public string? StatusMessage { get; set; }
+}
