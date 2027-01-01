@@ -15,6 +15,7 @@ Official contrib packages for the [Kern](https://github.com/antosubash/kern) .NE
 | `Kern.Contrib.Teams` | `Kern.Contrib.Teams` | Multi-node teams, memberships, team-scoped roles/permissions, hashed invitations, and Blazor SSR UI (`/teams`) | [docs/teams.md](docs/teams.md) |
 | `Kern.Contrib.Sharing` | `Kern.Contrib.Sharing` | Generic row-level resource sharing with role hierarchies, expiration, and EF Core filtering | [docs/sharing.md](docs/sharing.md) |
 | `Kern.Contrib.Monitor` | `Kern.Contrib.Monitor` | Correlated activity inspector and time-bucketed health monitor (`/_kern/monitor`) | [docs/monitor.md](docs/monitor.md) |
+| `Kern.Contrib.Analytics` | `Kern.Contrib.Analytics` | Privacy-first, cookie-free page-visit and event analytics (`/_kern/analytics`) | [docs/analytics.md](docs/analytics.md) |
 
 ## Installation
 
