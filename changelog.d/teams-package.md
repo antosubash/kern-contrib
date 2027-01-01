@@ -1,0 +1,1 @@
+- **Kern.Contrib.Teams**: Added multi-node teams, memberships, team-scoped roles & permissions (`IKernTeamEvaluator`, `RequireTeamPermission`), SHA-256 hashed single-use invitations (`IKernTeamManager`), active team request context (`IKernTeamContextAccessor`), CLI commands (`teams:list`, `teams:create`, `teams:members`), and fail-closed zero-JS Blazor SSR UI (`/teams`).

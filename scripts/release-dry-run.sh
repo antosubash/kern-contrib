@@ -70,6 +70,7 @@ mkdir -p "$output_dir"
 
 EXPECTED_PACKAGES=(
   Kern.Contrib.Admin
+  Kern.Contrib.Teams
 )
 
 printf '==> [1/3] Validating package list sync, changelog assembly (--dry-run), and version bump rules...\n'

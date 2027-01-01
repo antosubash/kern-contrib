@@ -12,6 +12,7 @@ Official contrib packages for the [Kern](https://github.com/antosubash/kern) .NE
 | Package | Namespace | Purpose | Guide |
 | --- | --- | --- | --- |
 | `Kern.Contrib.Admin` | `Kern.Contrib.Admin` | Fail-closed zero-JS Blazor SSR operational dashboard and control plane (`/_kern/admin`) | [docs/admin.md](docs/admin.md) |
+| `Kern.Contrib.Teams` | `Kern.Contrib.Teams` | Multi-node teams, memberships, team-scoped roles/permissions, hashed invitations, and Blazor SSR UI (`/teams`) | [docs/teams.md](docs/teams.md) |
 
 ## Installation
 

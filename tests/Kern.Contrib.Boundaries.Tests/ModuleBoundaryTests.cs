@@ -124,6 +124,33 @@ public sealed class ModuleBoundaryTests
         }
     }
 
+    [Fact]
+    public async Task KernTeamsPackage_SatisfiesPackageContract_FailClosedAndIdempotent()
+    {
+        // Fail closed without AuthorizationPolicy when EnableUi is true.
+        KernOptions invalid = new() { EnableStaticAssets = false };
+        invalid.Packages.Add(new Kern.Contrib.Teams.KernTeamsPackage());
+        KernStartupException ex = Assert.Throws<KernStartupException>(() => KernApp.Build([], invalid));
+        Assert.Contains("AuthorizationPolicy", ex.Message, StringComparison.Ordinal);
+
+        // Idempotent registration across multiple hosts with the same package instance.
+        Kern.Contrib.Teams.KernTeamsPackage sharedPackage = new(static teams => teams.AuthorizationPolicy = "Authenticated");
+
+        for (int i = 0; i < 2; i++)
+        {
+            KernOptions valid = new()
+            {
+                EnableStaticAssets = false,
+                ConfigureServices = static services => services.AddAuthorizationBuilder()
+                    .AddPolicy("Authenticated", static policy => policy.RequireAuthenticatedUser()),
+            };
+            valid.Packages.Add(sharedPackage);
+
+            await using WebApplication app = KernApp.Build([], valid);
+            Assert.NotNull(app.Services.GetRequiredService<Kern.Contrib.Teams.KernTeamsOptions>());
+        }
+    }
+
     private static string FindRepoRoot()
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);

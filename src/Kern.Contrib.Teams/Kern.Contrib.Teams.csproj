@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageDescription>Official kern-contrib multi-node teams, memberships, team-scoped roles and permissions, hashed-token invitations, active team context, CLI commands, and zero-JS Blazor SSR UI built on Kern.Core.UI.</PackageDescription>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' == 'true'">
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Core/Kern.Core.csproj" />
+    <ProjectReference Include="$(KernLocalPath)/src/Kern.Data/Kern.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalKern)' != 'true'">
+    <PackageReference Include="Kern.Core" />
+    <PackageReference Include="Kern.Data" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\kern-teams.css" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
