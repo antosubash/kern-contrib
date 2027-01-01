@@ -5,6 +5,7 @@
     <Project Path="src/Kern.Contrib.Sharing/Kern.Contrib.Sharing.csproj" />
     <Project Path="src/Kern.Contrib.Monitor/Kern.Contrib.Monitor.csproj" />
     <Project Path="src/Kern.Contrib.Analytics/Kern.Contrib.Analytics.csproj" />
+    <Project Path="src/Kern.Contrib.ML/Kern.Contrib.ML.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Kern.Contrib.Admin.Tests/Kern.Contrib.Admin.Tests.csproj" />
@@ -13,5 +14,6 @@
     <Project Path="tests/Kern.Contrib.Sharing.Tests/Kern.Contrib.Sharing.Tests.csproj" />
     <Project Path="tests/Kern.Contrib.Monitor.Tests/Kern.Contrib.Monitor.Tests.csproj" />
     <Project Path="tests/Kern.Contrib.Analytics.Tests/Kern.Contrib.Analytics.Tests.csproj" />
+    <Project Path="tests/Kern.Contrib.ML.Tests/Kern.Contrib.ML.Tests.csproj" />
   </Folder>
 </Solution>

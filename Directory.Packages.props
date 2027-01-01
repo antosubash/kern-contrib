@@ -14,6 +14,7 @@
     <PackageVersion Include="Kern.Realtime" Version="0.0.5" />
     <PackageVersion Include="Kern.Testing" Version="0.0.5" />
     <PackageVersion Include="Kern.Verify" Version="0.0.5" />
+    <PackageVersion Include="Kern.Storage" Version="0.0.5" />
 
     <!-- Analyzers, testing, and transitive pins matching Kern -->
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
@@ -38,5 +39,6 @@
     <PackageVersion Include="Spectre.Console.Testing" Version="0.58.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.3" />
   </ItemGroup>
 </Project>

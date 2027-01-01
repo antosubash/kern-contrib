@@ -215,6 +215,24 @@ public sealed class ModuleBoundaryTests
         }
     }
 
+    [Fact]
+    public async Task KernMlPackage_SatisfiesPackageContract_IdempotentAndValidated()
+    {
+        KernOptions invalid = new() { EnableStaticAssets = false };
+        invalid.Packages.Add(new Kern.Contrib.ML.KernMlPackage(static ml => ml.MaxWorkers = 0));
+        KernStartupException ex = Assert.Throws<KernStartupException>(() => KernApp.Build([], invalid));
+        Assert.Contains("MaxWorkers", ex.Message, StringComparison.Ordinal);
+
+        Kern.Contrib.ML.KernMlPackage shared = new();
+        for (int i = 0; i < 2; i++)
+        {
+            KernOptions valid = new() { EnableStaticAssets = false };
+            valid.Packages.Add(shared);
+            await using WebApplication app = KernApp.Build([], valid);
+            Assert.NotNull(app.Services.GetRequiredService<Kern.Contrib.ML.KernMlOptions>());
+        }
+    }
+
     private static string FindRepoRoot()
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);

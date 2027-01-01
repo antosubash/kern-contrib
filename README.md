@@ -16,6 +16,7 @@ Official contrib packages for the [Kern](https://github.com/antosubash/kern) .NE
 | `Kern.Contrib.Sharing` | `Kern.Contrib.Sharing` | Generic row-level resource sharing with role hierarchies, expiration, and EF Core filtering | [docs/sharing.md](docs/sharing.md) |
 | `Kern.Contrib.Monitor` | `Kern.Contrib.Monitor` | Correlated activity inspector and time-bucketed health monitor (`/_kern/monitor`) | [docs/monitor.md](docs/monitor.md) |
 | `Kern.Contrib.Analytics` | `Kern.Contrib.Analytics` | Privacy-first, cookie-free page-visit and event analytics (`/_kern/analytics`) | [docs/analytics.md](docs/analytics.md) |
+| `Kern.Contrib.ML` | `Kern.Contrib.ML` | Zero-runtime-dependency ML model serving spine (`InferencePool`, `MicroBatcher`, `ModelRegistry`, `ArtifactStager`) | [docs/ml.md](docs/ml.md) |
 
 ## Installation
 
