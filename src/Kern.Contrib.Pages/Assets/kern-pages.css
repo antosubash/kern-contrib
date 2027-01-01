@@ -1,0 +1,55 @@
+.kern-page-shell {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.kern-block {
+  margin-bottom: 1.5rem;
+}
+
+.kern-block-hero {
+  padding: 2.5rem 2rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--kern-border, #e2e8f0);
+  background: var(--kern-surface, #f8fafc);
+}
+
+.kern-block-callout {
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--kern-accent, #2563eb);
+  background: var(--kern-surface, #f8fafc);
+  border-radius: 0.25rem;
+}
+
+.kern-block-cta {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--kern-accent, #2563eb);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.kern-studio-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.kern-studio-block-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--kern-border, #cbd5e1);
+  border-radius: 0.5rem;
+  background: #ffffff;
+  cursor: grab;
+}
+
+.kern-studio-block-item.is-dragging {
+  opacity: 0.5;
+}
