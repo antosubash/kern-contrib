@@ -72,7 +72,7 @@ internal static class KernPagesEndpoints
 
         HtmlEncoder encoder = HtmlEncoder.Default;
         StringBuilder html = new(1024);
-        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>")
+        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" /><title>")
             .Append(encoder.Encode(page.Title))
             .Append("</title>");
         if (!string.IsNullOrWhiteSpace(page.Description))
@@ -82,7 +82,7 @@ internal static class KernPagesEndpoints
                 .Append("\" />");
         }
 
-        html.Append("<link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"")
+        html.Append("<link rel=\"stylesheet\" href=\"/_kern/theme.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-parts.css\" /><link rel=\"stylesheet\" href=\"")
             .Append(KernPagesOptions.StylesheetPath)
             .Append("\" /></head><body><main class=\"kern-page-shell\">")
             .Append(registry.RenderBlocksHtml(page.Blocks))
@@ -105,11 +105,11 @@ internal static class KernPagesEndpoints
         string prefix = encoder.Encode(options.StudioRoutePrefix);
 
         StringBuilder html = new(2048);
-        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>")
+        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" /><title>")
             .Append(encoder.Encode(options.Title))
-            .Append("</title><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"")
+            .Append("</title><link rel=\"stylesheet\" href=\"/_kern/theme.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-frame.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-parts.css\" /><link rel=\"stylesheet\" href=\"")
             .Append(KernPagesOptions.StylesheetPath)
-            .Append("\" /></head><body><main class=\"kern-page-shell\"><h1>")
+            .Append("\" /></head><body><main class=\"content kern-page-shell\"><h1>")
             .Append(encoder.Encode(options.Title))
             .Append("</h1><section class=\"kern-studio-pages\"><ul class=\"kern-studio-list\">");
 

@@ -73,15 +73,15 @@ internal static class KernContentEndpoints
         IReadOnlyList<ContentEntry> entries = await store.ListEntriesAsync(collection, ContentStatus.Published, 100, cancellationToken);
         HtmlEncoder encoder = HtmlEncoder.Default;
         StringBuilder html = new(1024);
-        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>")
+        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" /><title>")
             .Append(encoder.Encode(options.SiteTitle))
             .Append(" - ")
             .Append(encoder.Encode(collection))
-            .Append("</title><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"alternate\" type=\"application/rss+xml\" href=\"")
+            .Append("</title><link rel=\"stylesheet\" href=\"/_kern/theme.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-parts.css\" /><link rel=\"alternate\" type=\"application/rss+xml\" href=\"")
             .Append(encoder.Encode(options.RoutePrefix))
             .Append('/')
             .Append(Uri.EscapeDataString(collection))
-            .Append("/feed.xml\" /></head><body><main><h1>")
+            .Append("/feed.xml\" /></head><body><main class=\"content\"><h1>")
             .Append(encoder.Encode(collection))
             .Append("</h1><ul>");
 
@@ -122,9 +122,9 @@ internal static class KernContentEndpoints
 
         HtmlEncoder encoder = HtmlEncoder.Default;
         StringBuilder html = new(1024);
-        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>")
+        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" /><title>")
             .Append(encoder.Encode(entry.Title))
-            .Append("</title><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /></head><body><article><h1>")
+            .Append("</title><link rel=\"stylesheet\" href=\"/_kern/theme.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-parts.css\" /></head><body><main class=\"content\"><article><h1>")
             .Append(encoder.Encode(entry.Title))
             .Append("</h1>")
             .Append(ContentMarkdownParser.RenderSafeHtml(entry.MarkdownBody));
@@ -134,7 +134,7 @@ internal static class KernContentEndpoints
             html.Append(blockRegistry.RenderBlocksHtml(entry.Blocks));
         }
 
-        html.Append("</article></body></html>");
+        html.Append("</article></main></body></html>");
         return Results.Content(html.ToString(), "text/html; charset=utf-8");
     }
 
@@ -232,9 +232,9 @@ internal static class KernContentEndpoints
         HtmlEncoder encoder = HtmlEncoder.Default;
 
         StringBuilder html = new(2048);
-        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>")
+        html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" /><title>")
             .Append(encoder.Encode(options.SiteTitle))
-            .Append(" Studio</title><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /></head><body><main><h1>")
+            .Append(" Studio</title><link rel=\"stylesheet\" href=\"/_kern/theme.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-ui.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-frame.css\" /><link rel=\"stylesheet\" href=\"/vendor/kern-ui/kern-parts.css\" /></head><body><main class=\"content\"><h1>")
             .Append(encoder.Encode(options.SiteTitle))
             .Append(" Studio</h1><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"")
             .Append(csrf)

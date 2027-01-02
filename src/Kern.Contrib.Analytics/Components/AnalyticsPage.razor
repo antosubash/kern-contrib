@@ -1,77 +1,221 @@
 <!DOCTYPE html>
-<html lang="@UiContext.HtmlLang">
+<html lang="@UiContext.HtmlLang" dir="@UiContext.HtmlDir" data-theme="@(string.IsNullOrEmpty(UiContext.ThemeMode) ? null : UiContext.ThemeMode)">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
     <title>@Title</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@KernUiConventions.ThemeStylesheetPath" />
     <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernUiConventions.FrameStylesheetPath" />
+    <link rel="stylesheet" href="@KernUiConventions.PartsStylesheetPath" />
     <link rel="stylesheet" href="@KernAnalyticsOptions.StylesheetPath" />
 </head>
 <body>
-    <main class="analytics-shell">
-        <header class="analytics-header">
-            <div>
-                <h1>@Title</h1>
-                <p>Window: <strong>@Summary.Window</strong> · Driver: <code>@Summary.DriverName</code> · Cookie-free</p>
+    <a class="skip" href="#analytics-main">Skip to main content</a>
+
+    <header class="top">
+        <a class="brand" href="@RoutePrefix">
+            <span class="brand-name">@Title</span>
+            <span class="brand-badge">Analytics</span>
+        </a>
+    </header>
+
+    <div class="frame">
+        <nav id="analytics-nav" class="menu" popover aria-label="Analytics navigation">
+            <div class="menu-head">
+                <a class="brand" href="@RoutePrefix">
+                    <span class="brand-name">@Title</span>
+                    <span class="brand-badge">Analytics</span>
+                </a>
+                <button class="quiet menu-close" type="button" popovertarget="analytics-nav" popovertargetaction="hide">Close</button>
             </div>
-            <nav class="analytics-tabs" aria-label="Time window">
-                <a class="analytics-tab" href="@($"{RoutePrefix}?window=24h")">24h</a>
-                <a class="analytics-tab" href="@($"{RoutePrefix}?window=7d")">7d</a>
-                <a class="analytics-tab" href="@($"{RoutePrefix}?window=30d")">30d</a>
-            </nav>
-        </header>
 
-        <section class="analytics-kpis" aria-label="Analytics overview">
-            <div class="analytics-card"><div>Page Views</div><p class="analytics-kpi-value">@Summary.PageViews</p></div>
-            <div class="analytics-card"><div>Unique Visitors</div><p class="analytics-kpi-value">@Summary.UniqueVisitors</p></div>
-            <div class="analytics-card"><div>Total Events</div><p class="analytics-kpi-value">@Summary.TotalEvents</p></div>
-            <div class="analytics-card"><div>Dropped</div><p class="analytics-kpi-value">@Summary.DroppedCount</p></div>
-        </section>
+            <ul>
+                <li>
+                    <a href="@RoutePrefix" aria-current="page">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("grid")" /></svg>
+                        <span>Overview</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#top-paths-heading">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("page")" /></svg>
+                        <span>Top Pages</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#top-referrers-heading">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("link")" /></svg>
+                        <span>Referrers</span>
+                    </a>
+                </li>
+            </ul>
 
-        <section class="analytics-card" aria-labelledby="top-paths-heading">
-            <h2 id="top-paths-heading">Top Pages</h2>
-            @if (Summary.TopPaths.Count == 0)
-            {
-                <p>No page visits recorded in this window.</p>
-            }
-            else
-            {
-                <table class="analytics-table">
-                    <thead><tr><th>Path</th><th>Views</th><th>Unique Visitors</th></tr></thead>
-                    <tbody>
-                        @foreach (AnalyticsPathStat stat in Summary.TopPaths)
-                        {
-                            <tr><td><code>@stat.Path</code></td><td>@stat.Views</td><td>@stat.UniqueVisitors</td></tr>
-                        }
-                    </tbody>
-                </table>
-            }
-        </section>
+            <h2>Window</h2>
+            <ul>
+                @foreach (string window in _windows)
+                {
+                    <li>
+                        <a href="@($"{RoutePrefix}?window={window}")" aria-current="@(string.Equals(Summary.Window, window, StringComparison.OrdinalIgnoreCase) ? "true" : null)">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("history")" /></svg>
+                            <span>Last @window</span>
+                        </a>
+                    </li>
+                }
+            </ul>
 
-        <section class="analytics-card" aria-labelledby="top-referrers-heading">
-            <h2 id="top-referrers-heading">Top Referrers (Host Only)</h2>
-            @if (Summary.TopReferrers.Count == 0)
-            {
-                <p>No external referrers recorded in this window.</p>
-            }
-            else
-            {
-                <table class="analytics-table">
-                    <thead><tr><th>Host</th><th>Visits</th></tr></thead>
-                    <tbody>
-                        @foreach (AnalyticsReferrerStat stat in Summary.TopReferrers)
-                        {
-                            <tr><td><code>@stat.ReferrerHost</code></td><td>@stat.Visits</td></tr>
-                        }
-                    </tbody>
-                </table>
-            }
-        </section>
-    </main>
+            <div class="menu-foot">
+                <p><a href="/">Back to site</a></p>
+            </div>
+        </nav>
+
+        <main id="analytics-main" class="content">
+            <header class="analytics-header">
+                <div>
+                    <h1>@Title</h1>
+                    <p class="muted">Window: <strong>@Summary.Window</strong> · Driver: <code class="mono">@Summary.DriverName</code> · Cookie-free</p>
+                </div>
+                <nav class="analytics-tabs" aria-label="Time window">
+                    @foreach (string window in _windows)
+                    {
+                        <a class="button quiet" href="@($"{RoutePrefix}?window={window}")" aria-current="@(string.Equals(Summary.Window, window, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@window</a>
+                    }
+                </nav>
+            </header>
+
+            <dl class="stats" aria-label="Analytics overview">
+                <div>
+                    <dt>Page Views</dt>
+                    <dd>@Summary.PageViews</dd>
+                    <span class="note">window @Summary.Window</span>
+                </div>
+                <div>
+                    <dt>Unique Visitors</dt>
+                    <dd>@Summary.UniqueVisitors</dd>
+                    <span class="note">daily salted</span>
+                </div>
+                <div>
+                    <dt>Total Events</dt>
+                    <dd>@Summary.TotalEvents</dd>
+                    <span class="note">views &amp; custom</span>
+                </div>
+                <div>
+                    <dt>Dropped</dt>
+                    <dd class="@(Summary.DroppedCount > 0 ? "is-bad" : null)">@Summary.DroppedCount</dd>
+                    <span class="note">backpressure</span>
+                </div>
+            </dl>
+
+            <div class="panels">
+                <section class="panel" aria-labelledby="top-paths-heading">
+                    <div class="panel-head">
+                        <h2 id="top-paths-heading">Top Pages</h2>
+                    </div>
+                    @if (Summary.TopPaths.Count == 0)
+                    {
+                        <div class="nothing">
+                            <p>No page visits recorded in this window.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="scroll" role="region" aria-labelledby="top-paths-heading" tabindex="0">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Path</th>
+                                        <th scope="col">Views</th>
+                                        <th scope="col">Unique Visitors</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (AnalyticsPathStat stat in Summary.TopPaths)
+                                    {
+                                        <tr>
+                                            <td class="mono">@stat.Path</td>
+                                            <td class="num">@stat.Views</td>
+                                            <td class="num">@stat.UniqueVisitors</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </section>
+
+                <section class="panel" aria-labelledby="top-referrers-heading">
+                    <div class="panel-head">
+                        <h2 id="top-referrers-heading">Top Referrers (Host Only)</h2>
+                    </div>
+                    @if (Summary.TopReferrers.Count == 0)
+                    {
+                        <div class="nothing">
+                            <p>No external referrers recorded in this window.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="scroll" role="region" aria-labelledby="top-referrers-heading" tabindex="0">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Host</th>
+                                        <th scope="col">Visits</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (AnalyticsReferrerStat stat in Summary.TopReferrers)
+                                    {
+                                        <tr>
+                                            <td class="mono">@stat.ReferrerHost</td>
+                                            <td class="num">@stat.Visits</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <nav class="bar" aria-label="Shortcuts">
+        <ul>
+            <li>
+                <a href="@RoutePrefix" aria-current="page">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("grid")" /></svg>
+                    <span>Overview</span>
+                </a>
+            </li>
+            <li>
+                <a href="#top-paths-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("page")" /></svg>
+                    <span>Pages</span>
+                </a>
+            </li>
+            <li>
+                <a href="#top-referrers-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("link")" /></svg>
+                    <span>Referrers</span>
+                </a>
+            </li>
+            <li>
+                <button type="button" popovertarget="analytics-nav">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("more")" /></svg>
+                    <span>More</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
 </body>
 </html>
 
 @code {
+    private static readonly string[] _windows = ["24h", "7d", "30d"];
+
     [Parameter, EditorRequired]
     public required string Title { get; set; }
 
