@@ -1,118 +1,208 @@
 <!DOCTYPE html>
-<html lang="@UiContext.HtmlLang">
+<html lang="@UiContext.HtmlLang" dir="@UiContext.HtmlDir" data-theme="@(string.IsNullOrEmpty(UiContext.ThemeMode) ? null : UiContext.ThemeMode)">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
     <title>@Team.Name — @Title</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@KernUiConventions.ThemeStylesheetPath" />
     <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernUiConventions.FrameStylesheetPath" />
+    <link rel="stylesheet" href="@KernUiConventions.PartsStylesheetPath" />
     <link rel="stylesheet" href="@KernTeamsOptions.StylesheetPath" />
 </head>
 <body>
-    <main class="teams-shell">
-        <header class="teams-header">
-            <div>
-                <p><a href="@RoutePrefix">&larr; All teams</a></p>
-                <h1 class="teams-title">@Team.Name</h1>
-                <p>Slug: <code>@Team.Slug</code> · Your role: <span class="teams-badge">@CurrentUserRole</span></p>
+    <a class="skip" href="#team-detail-main">Skip to main content</a>
+
+    <header class="top">
+        <a class="brand" href="@RoutePrefix">
+            <span class="brand-name">@Title</span>
+            <span class="brand-badge">Teams</span>
+        </a>
+    </header>
+
+    <div class="frame">
+        <nav id="team-detail-nav" class="menu" popover aria-label="Team navigation">
+            <div class="menu-head">
+                <a class="brand" href="@RoutePrefix">
+                    <span class="brand-name">@Title</span>
+                    <span class="brand-badge">Teams</span>
+                </a>
+                <button class="quiet menu-close" type="button" popovertarget="team-detail-nav" popovertargetaction="hide">Close</button>
             </div>
-        </header>
 
-        @if (!string.IsNullOrWhiteSpace(StatusMessage))
-        {
-            <div class="teams-status" role="status">@StatusMessage</div>
-        }
+            <ul>
+                <li>
+                    <a href="@RoutePrefix">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("back")" /></svg>
+                        <span>All teams</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#members-heading" aria-current="page">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("users")" /></svg>
+                        <span>Members</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#invitations-heading">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("mail")" /></svg>
+                        <span>Invitations</span>
+                    </a>
+                </li>
+            </ul>
 
-        <div class="teams-grid">
-            <section class="teams-card" aria-labelledby="members-heading">
-                <h2 id="members-heading">Members (@Members.Count)</h2>
-                <ul class="teams-list">
-                    @foreach (TeamMemberRecord member in Members)
-                    {
-                        <li class="teams-row">
-                            <div class="teams-meta">
-                                <strong>@KernTeamManager.RedactUserId(member.UserId)</strong>
-                                <div><span class="teams-badge">@member.Role</span> · Joined @UiContext.FormatTimestamp(member.JoinedAt)</div>
-                            </div>
-                            @if (CanManageMembers)
+            <div class="menu-foot">
+                <p><a href="/">Back to site</a></p>
+            </div>
+        </nav>
+
+        <main id="team-detail-main" class="content">
+            <p class="crumb">
+                <a href="@RoutePrefix">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("back")" /></svg>
+                    All teams
+                </a>
+            </p>
+            <h1>@Team.Name</h1>
+            <p class="muted">Slug: <code class="mono">@Team.Slug</code> · Your role: <span class="state info">@CurrentUserRole</span></p>
+
+            @if (!string.IsNullOrWhiteSpace(StatusMessage))
+            {
+                <div class="notice" role="status" aria-live="polite">@StatusMessage</div>
+            }
+
+            <div class="panels">
+                <section class="panel" aria-labelledby="members-heading">
+                    <div class="panel-head">
+                        <h2 id="members-heading">Members (@Members.Count)</h2>
+                    </div>
+                    <div class="panel-body">
+                        <ul class="teams-list">
+                            @foreach (TeamMemberRecord member in Members)
                             {
-                                <div class="teams-actions">
-                                    <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/members/role")" class="teams-actions">
-                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
-                                        <input type="hidden" name="userId" value="@member.UserId" />
-                                        <select name="role" aria-label="Role">
-                                            @foreach (TeamRoleDefinition role in Roles)
-                                            {
-                                                <option value="@role.Name" selected="@(role.Name == member.Role)">@(role.Label ?? role.Name)</option>
-                                            }
-                                        </select>
-                                        <button type="submit" class="teams-btn teams-btn-secondary">Update</button>
-                                    </form>
-                                    <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/members/remove")">
-                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
-                                        <input type="hidden" name="userId" value="@member.UserId" />
-                                        <button type="submit" class="teams-btn teams-btn-secondary">Remove</button>
-                                    </form>
-                                </div>
+                                <li class="teams-row">
+                                    <div class="teams-meta">
+                                        <strong>@KernTeamManager.RedactUserId(member.UserId)</strong>
+                                        <div class="muted"><span class="state">@member.Role</span> · Joined @UiContext.FormatTimestamp(member.JoinedAt)</div>
+                                    </div>
+                                    @if (CanManageMembers)
+                                    {
+                                        <div class="teams-actions">
+                                            <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/members/role")" class="teams-actions">
+                                                <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                                <input type="hidden" name="userId" value="@member.UserId" />
+                                                <select name="role" aria-label="Role">
+                                                    @foreach (TeamRoleDefinition role in Roles)
+                                                    {
+                                                        <option value="@role.Name" selected="@(role.Name == member.Role)">@(role.Label ?? role.Name)</option>
+                                                    }
+                                                </select>
+                                                <button type="submit" class="quiet">Update</button>
+                                            </form>
+                                            <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/members/remove")">
+                                                <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                                <input type="hidden" name="userId" value="@member.UserId" />
+                                                <button type="submit" class="danger">Remove</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </li>
                             }
-                        </li>
-                    }
-                </ul>
-            </section>
+                        </ul>
+                    </div>
+                </section>
 
-            <section class="teams-card" aria-labelledby="invitations-heading">
-                <h2 id="invitations-heading">Pending Invitations (@Invitations.Count)</h2>
-                @if (Invitations.Count == 0)
-                {
-                    <p>No pending invitations.</p>
-                }
-                else
-                {
-                    <ul class="teams-list">
-                        @foreach (TeamInvitationRecord invite in Invitations)
+                <section class="panel" aria-labelledby="invitations-heading">
+                    <div class="panel-head">
+                        <h2 id="invitations-heading">Pending Invitations (@Invitations.Count)</h2>
+                    </div>
+                    <div class="panel-body">
+                        @if (Invitations.Count == 0)
                         {
-                            <li class="teams-row">
-                                <div class="teams-meta">
-                                    <strong>@invite.RedactedEmail</strong>
-                                    <div><span class="teams-badge">@invite.Role</span> · Expires @UiContext.FormatTimestamp(invite.ExpiresAt)</div>
-                                </div>
-                                @if (CanManageMembers)
-                                {
-                                    <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/invitations/revoke")">
-                                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
-                                        <input type="hidden" name="invitationId" value="@invite.Id" />
-                                        <button type="submit" class="teams-btn teams-btn-secondary">Revoke</button>
-                                    </form>
-                                }
-                            </li>
+                            <div class="nothing">
+                                <p>No pending invitations.</p>
+                            </div>
                         }
-                    </ul>
-                }
-
-                @if (CanManageMembers)
-                {
-                    <hr />
-                    <h3>Invite Member</h3>
-                    <form class="teams-form" method="post" action="@($"{RoutePrefix}/{Team.Slug}/invitations/create")">
-                        <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
-                        <label>
-                            Email address
-                            <input type="email" name="email" required maxlength="254" autocomplete="email" />
-                        </label>
-                        <label>
-                            Role
-                            <select name="role">
-                                @foreach (TeamRoleDefinition role in Roles)
+                        else
+                        {
+                            <ul class="teams-list">
+                                @foreach (TeamInvitationRecord invite in Invitations)
                                 {
-                                    <option value="@role.Name" selected="@(role.Name == DefaultMemberRole)">@(role.Label ?? role.Name)</option>
+                                    <li class="teams-row">
+                                        <div class="teams-meta">
+                                            <strong>@invite.RedactedEmail</strong>
+                                            <div class="muted"><span class="state">@invite.Role</span> · Expires @UiContext.FormatTimestamp(invite.ExpiresAt)</div>
+                                        </div>
+                                        @if (CanManageMembers)
+                                        {
+                                            <form method="post" action="@($"{RoutePrefix}/{Team.Slug}/invitations/revoke")">
+                                                <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                                <input type="hidden" name="invitationId" value="@invite.Id" />
+                                                <button type="submit" class="quiet">Revoke</button>
+                                            </form>
+                                        }
+                                    </li>
                                 }
-                            </select>
-                        </label>
-                        <button type="submit" class="teams-btn">Create invitation</button>
-                    </form>
-                }
-            </section>
-        </div>
-    </main>
+                            </ul>
+                        }
+
+                        @if (CanManageMembers)
+                        {
+                            <h2>Invite Member</h2>
+                            <form class="teams-form" method="post" action="@($"{RoutePrefix}/{Team.Slug}/invitations/create")">
+                                <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                                <div class="field">
+                                    <label for="invite-email">Email address</label>
+                                    <input id="invite-email" type="email" name="email" required maxlength="254" autocomplete="email" />
+                                </div>
+                                <div class="field">
+                                    <label for="invite-role">Role</label>
+                                    <select id="invite-role" name="role">
+                                        @foreach (TeamRoleDefinition role in Roles)
+                                        {
+                                            <option value="@role.Name" selected="@(role.Name == DefaultMemberRole)">@(role.Label ?? role.Name)</option>
+                                        }
+                                    </select>
+                                </div>
+                                <button type="submit">Create invitation</button>
+                            </form>
+                        }
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <nav class="bar" aria-label="Shortcuts">
+        <ul>
+            <li>
+                <a href="@RoutePrefix">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("back")" /></svg>
+                    <span>Teams</span>
+                </a>
+            </li>
+            <li>
+                <a href="#members-heading" aria-current="page">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("users")" /></svg>
+                    <span>Members</span>
+                </a>
+            </li>
+            <li>
+                <a href="#invitations-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("mail")" /></svg>
+                    <span>Invites</span>
+                </a>
+            </li>
+            <li>
+                <button type="button" popovertarget="team-detail-nav">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("more")" /></svg>
+                    <span>More</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
 </body>
 </html>
 

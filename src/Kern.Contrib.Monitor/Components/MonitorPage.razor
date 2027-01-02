@@ -1,97 +1,238 @@
 <!DOCTYPE html>
-<html lang="@UiContext.HtmlLang">
+<html lang="@UiContext.HtmlLang" dir="@UiContext.HtmlDir" data-theme="@(string.IsNullOrEmpty(UiContext.ThemeMode) ? null : UiContext.ThemeMode)">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
     <title>@Title</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@KernUiConventions.ThemeStylesheetPath" />
     <link rel="stylesheet" href="@KernUiConventions.StylesheetPath" />
+    <link rel="stylesheet" href="@KernUiConventions.FrameStylesheetPath" />
+    <link rel="stylesheet" href="@KernUiConventions.PartsStylesheetPath" />
     <link rel="stylesheet" href="@KernMonitorOptions.StylesheetPath" />
 </head>
 <body>
-    <main class="monitor-shell">
-        <header class="monitor-header">
-            <div>
-                <h1>@Title</h1>
-                <p>Window: <strong>@Summary.Window</strong> · Driver: <code>@Summary.DriverName</code></p>
+    <a class="skip" href="#monitor-main">Skip to main content</a>
+
+    <header class="top">
+        <a class="brand" href="@RoutePrefix">
+            <span class="brand-name">@Title</span>
+            <span class="brand-badge">Monitor</span>
+        </a>
+    </header>
+
+    <div class="frame">
+        <nav id="monitor-nav" class="menu" popover aria-label="Monitor navigation">
+            <div class="menu-head">
+                <a class="brand" href="@RoutePrefix">
+                    <span class="brand-name">@Title</span>
+                    <span class="brand-badge">Monitor</span>
+                </a>
+                <button class="quiet menu-close" type="button" popovertarget="monitor-nav" popovertargetaction="hide">Close</button>
             </div>
-            <nav class="monitor-tabs" aria-label="Time window">
-                <a class="monitor-tab" href="@($"{RoutePrefix}?window=1h")">1h</a>
-                <a class="monitor-tab" href="@($"{RoutePrefix}?window=6h")">6h</a>
-                <a class="monitor-tab" href="@($"{RoutePrefix}?window=24h")">24h</a>
-                <a class="monitor-tab" href="@($"{RoutePrefix}?window=7d")">7d</a>
-            </nav>
-        </header>
 
-        <section class="monitor-kpis" aria-label="Health summary">
-            <div class="monitor-card"><div>Events</div><p class="monitor-kpi-value">@Summary.TotalCount</p></div>
-            <div class="monitor-card"><div>Errors</div><p class="monitor-kpi-value">@Summary.ErrorCount (@Summary.ErrorRatePercent.ToString("F1", CultureInfo.InvariantCulture)%)</p></div>
-            <div class="monitor-card"><div>Mean Latency</div><p class="monitor-kpi-value">@Summary.MeanMs.ToString("F1", CultureInfo.InvariantCulture) ms</p></div>
-            <div class="monitor-card"><div>P95 Latency</div><p class="monitor-kpi-value">@Summary.P95Ms.ToString("F1", CultureInfo.InvariantCulture) ms</p></div>
-            <div class="monitor-card"><div>Dropped</div><p class="monitor-kpi-value">@Summary.DroppedCount</p></div>
-        </section>
+            <ul>
+                <li>
+                    <a href="@RoutePrefix" aria-current="page">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("pulse")" /></svg>
+                        <span>Overview</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#slowest-heading">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("clock")" /></svg>
+                        <span>Slowest</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#recent-heading">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("log")" /></svg>
+                        <span>Activity</span>
+                    </a>
+                </li>
+            </ul>
 
-        <section class="monitor-card" aria-labelledby="slowest-heading">
-            <h2 id="slowest-heading">Slowest Endpoints &amp; Operations</h2>
-            @if (Summary.SlowestEntries.Count == 0)
-            {
-                <p>No entries recorded in this window.</p>
-            }
-            else
-            {
-                <table class="monitor-table">
-                    <thead>
-                        <tr><th>Operation</th><th>Count</th><th>Errors</th><th>Mean (ms)</th><th>P95 (ms)</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (MonitorRouteStat stat in Summary.SlowestEntries)
-                        {
-                            <tr>
-                                <td><code>@stat.Name</code></td>
-                                <td>@stat.Count</td>
-                                <td>@stat.ErrorCount</td>
-                                <td>@stat.MeanMs.ToString("F2", CultureInfo.InvariantCulture)</td>
-                                <td>@stat.P95Ms.ToString("F2", CultureInfo.InvariantCulture)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-        </section>
+            <h2>Window</h2>
+            <ul>
+                @foreach (string window in _windows)
+                {
+                    <li>
+                        <a href="@($"{RoutePrefix}?window={window}")" aria-current="@(string.Equals(Summary.Window, window, StringComparison.OrdinalIgnoreCase) ? "true" : null)">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("history")" /></svg>
+                            <span>Last @window</span>
+                        </a>
+                    </li>
+                }
+            </ul>
 
-        <section class="monitor-card" aria-labelledby="recent-heading">
-            <h2 id="recent-heading">Recent Correlated Activity</h2>
-            @if (Summary.RecentEntries.Count == 0)
-            {
-                <p>No recent activity.</p>
-            }
-            else
-            {
-                <table class="monitor-table">
-                    <thead>
-                        <tr><th>Time</th><th>Kind</th><th>Operation</th><th>Outcome</th><th>Status</th><th>Duration (ms)</th><th>Trace</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (MonitorEntry entry in Summary.RecentEntries)
-                        {
-                            <tr>
-                                <td>@UiContext.FormatTimestamp(entry.OccurredAt)</td>
-                                <td>@entry.Kind</td>
-                                <td><code>@entry.Name</code></td>
-                                <td>@entry.Outcome</td>
-                                <td>@(entry.StatusCode?.ToString(CultureInfo.InvariantCulture) ?? "-")</td>
-                                <td>@entry.DurationMs.ToString("F2", CultureInfo.InvariantCulture)</td>
-                                <td><code>@(entry.TraceId.Length > 12 ? entry.TraceId[..12] : entry.TraceId)</code></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-        </section>
-    </main>
+            <div class="menu-foot">
+                <p><a href="/">Back to site</a></p>
+            </div>
+        </nav>
+
+        <main id="monitor-main" class="content">
+            <header class="monitor-header">
+                <div>
+                    <h1>@Title</h1>
+                    <p class="muted">Window: <strong>@Summary.Window</strong> · Driver: <code class="mono">@Summary.DriverName</code></p>
+                </div>
+                <nav class="monitor-tabs" aria-label="Time window">
+                    @foreach (string window in _windows)
+                    {
+                        <a class="button quiet" href="@($"{RoutePrefix}?window={window}")" aria-current="@(string.Equals(Summary.Window, window, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@window</a>
+                    }
+                </nav>
+            </header>
+
+            <dl class="stats" aria-label="Health summary">
+                <div>
+                    <dt>Events</dt>
+                    <dd>@Summary.TotalCount</dd>
+                    <span class="note">window @Summary.Window</span>
+                </div>
+                <div>
+                    <dt>Errors</dt>
+                    <dd class="@(Summary.ErrorCount > 0 ? "is-bad" : "is-good")">@Summary.ErrorCount</dd>
+                    <span class="note">@Summary.ErrorRatePercent.ToString("F1", CultureInfo.InvariantCulture)% rate</span>
+                </div>
+                <div>
+                    <dt>Mean Latency</dt>
+                    <dd>@Summary.MeanMs.ToString("F1", CultureInfo.InvariantCulture) ms</dd>
+                    <span class="note">average</span>
+                </div>
+                <div>
+                    <dt>P95 Latency</dt>
+                    <dd>@Summary.P95Ms.ToString("F1", CultureInfo.InvariantCulture) ms</dd>
+                    <span class="note">95th percentile</span>
+                </div>
+                <div>
+                    <dt>Dropped</dt>
+                    <dd class="@(Summary.DroppedCount > 0 ? "is-bad" : null)">@Summary.DroppedCount</dd>
+                    <span class="note">backpressure</span>
+                </div>
+            </dl>
+
+            <section class="panel" aria-labelledby="slowest-heading">
+                <div class="panel-head">
+                    <h2 id="slowest-heading">Slowest Endpoints &amp; Operations</h2>
+                </div>
+                @if (Summary.SlowestEntries.Count == 0)
+                {
+                    <div class="nothing">
+                        <p>No entries recorded in this window.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="scroll" role="region" aria-labelledby="slowest-heading" tabindex="0">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Operation</th>
+                                    <th scope="col">Count</th>
+                                    <th scope="col">Errors</th>
+                                    <th scope="col">Mean (ms)</th>
+                                    <th scope="col">P95 (ms)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (MonitorRouteStat stat in Summary.SlowestEntries)
+                                {
+                                    <tr>
+                                        <td class="mono">@stat.Name</td>
+                                        <td class="num">@stat.Count</td>
+                                        <td class="num">@stat.ErrorCount</td>
+                                        <td class="num">@stat.MeanMs.ToString("F2", CultureInfo.InvariantCulture)</td>
+                                        <td class="num">@stat.P95Ms.ToString("F2", CultureInfo.InvariantCulture)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <section class="panel" aria-labelledby="recent-heading">
+                <div class="panel-head">
+                    <h2 id="recent-heading">Recent Correlated Activity</h2>
+                </div>
+                @if (Summary.RecentEntries.Count == 0)
+                {
+                    <div class="nothing">
+                        <p>No recent activity.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="scroll" role="region" aria-labelledby="recent-heading" tabindex="0">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Time</th>
+                                    <th scope="col">Kind</th>
+                                    <th scope="col">Operation</th>
+                                    <th scope="col">Outcome</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Duration (ms)</th>
+                                    <th scope="col">Trace</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (MonitorEntry entry in Summary.RecentEntries)
+                                {
+                                    <tr>
+                                        <td class="num">@UiContext.FormatTimestamp(entry.OccurredAt)</td>
+                                        <td><span class="state">@entry.Kind</span></td>
+                                        <td class="mono">@entry.Name</td>
+                                        <td>@entry.Outcome</td>
+                                        <td class="num">@(entry.StatusCode?.ToString(CultureInfo.InvariantCulture) ?? "-")</td>
+                                        <td class="num">@entry.DurationMs.ToString("F2", CultureInfo.InvariantCulture)</td>
+                                        <td class="mono">@(entry.TraceId.Length > 12 ? entry.TraceId[..12] : entry.TraceId)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </main>
+    </div>
+
+    <nav class="bar" aria-label="Shortcuts">
+        <ul>
+            <li>
+                <a href="@RoutePrefix" aria-current="page">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("pulse")" /></svg>
+                    <span>Overview</span>
+                </a>
+            </li>
+            <li>
+                <a href="#slowest-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("clock")" /></svg>
+                    <span>Slowest</span>
+                </a>
+            </li>
+            <li>
+                <a href="#recent-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("log")" /></svg>
+                    <span>Activity</span>
+                </a>
+            </li>
+            <li>
+                <button type="button" popovertarget="monitor-nav">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@KernFrameIcons.PathFor("more")" /></svg>
+                    <span>More</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
 </body>
 </html>
 
 @code {
+    private static readonly string[] _windows = ["1h", "6h", "24h", "7d"];
+
     [Parameter, EditorRequired]
     public required string Title { get; set; }
 
